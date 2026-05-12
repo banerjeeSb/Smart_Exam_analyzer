@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Admin Panel — SMART EXAM ANALYZER</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="../js/app.js"></script>
+    <style>
+      #login-screen {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.12;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .orb-1 {
+        width: 400px;
+        height: 400px;
+        background: var(--amber);
+        top: -80px;
+        right: -80px;
+      }
+      .orb-2 {
+        width: 350px;
+        height: 350px;
+        background: var(--coral);
+        bottom: -60px;
+        left: -60px;
+      }
+      .admin-box {
+        position: relative;
+        z-index: 1;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-xl);
+        padding: 48px 40px;
+        width: 420px;
+        max-width: 96vw;
+        text-align: center;
+        animation: fadeUp 0.5s ease;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+      }
+      .admin-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, var(--amber), var(--coral));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 20px;
+      }
+      .admin-login-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--amber), var(--amber2));
+        border: none;
+        border-radius: var(--r-md);
+        color: var(--navy);
+        font-family: var(--font-head);
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 6px;
+      }
+      .admin-login-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(255, 201, 71, 0.4);
+      }
+      .admin-login-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .err-msg {
+        background: rgba(255, 107, 107, 0.1);
+        border: 1px solid rgba(255, 107, 107, 0.3);
+        color: var(--coral);
+        padding: 10px;
+        border-radius: var(--r-md);
+        font-size: 13px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      .demo-box {
+        background: rgba(255, 201, 71, 0.08);
+        border: 1px solid rgba(255, 201, 71, 0.2);
+        border-radius: var(--r-md);
+        padding: 12px;
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--amber);
+        line-height: 1.8;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ADMIN LOGIN -->
+    <div id="login-screen">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="admin-box wrapper">
+        <div class="admin-icon">🛡️</div>
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 6px">
+          Admin Panel
+        </h2>
+        <p style="font-size: 13px; color: var(--text2); margin-bottom: 28px">
+          SMART EXAM ANALYZER — System Administration
+        </p>
+        <div id="admin-err" class="err-msg"></div>
+        <div class="form-group" style="text-align: left">
+          <label>Admin Email</label>
+          <div class="input-group">
+            <span class="i-icon">📧</span
+            ><input
+              type="email"
+              id="adm-email"
+              class="form-control"
+              placeholder="Enter Gmail✉️"
+            />
+          </div>
+        </div>
+        <div class="form-group" style="text-align: left">
+          <label>Password</label>
+          <div class="input-group">
+            <span class="i-icon">🔐</span
+            ><input
+              type="password"
+              id="adm-pass"
+              class="form-control"
+              placeholder="Enter Password🔑"
+              onkeydown="if (event.key === 'Enter') doAdminLogin();"
+            />
+          </div>
+        </div>
+        <button class="admin-login-btn" id="adm-btn" onclick="doAdminLogin()">
+          🛡️ Login as Admin →
+        </button>
+
+        <div style="margin-top: 16px">
+          <a href="../index.html" style="font-size: 13px; color: var(--text3)"
+            >← Back to main login</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dash-screen" style="display: none">
+      <div class="app-layout wrapper">
+        <aside class="sidebar">
+          <div class="sidebar-logo">
+            <div class="l-icon">🛡️</div>
+            <div>
+              <div class="l-name">SMART EXAM ANALYZER</div>
+              <div class="l-sub">Admin Panel</div>
+            </div>
+          </div>
+          <div class="nav-section">
+            <div class="nav-label">Management</div>
+            <button
+              class="nav-item active"
+              data-page="overview"
+              onclick="navTo('overview')"
+            >
+              <span class="n-icon">📊</span>Overview
+            </button>
+            <button
+              class="nav-item"
+              data-page="students"
+              onclick="navTo('students')"
+            >
+              <span class="n-icon">🎓</span>Students
+            </button>
+            <button
+              class="nav-item"
+              data-page="teachers"
+              onclick="navTo('teachers')"
+            >
+              <span class="n-icon">👨‍🏫</span>Teachers
+            </button>
+            <button class="nav-item" data-page="tests" onclick="navTo('tests')">
+              <span class="n-icon">📝</span>Tests
+            </button>
+            <button
+              class="nav-item"
+              data-page="materials"
+              onclick="navTo('materials')"
+            >
+              <span class="n-icon">📚</span>Materials
+            </button>
+          </div>
+          <div class="nav-section" style="margin-top: 8px">
+            <div class="nav-label">System</div>
+            <button class="nav-item" onclick="adminLogout()">
+              <span class="n-icon">🚪</span>Logout
+            </button>
+          </div>
+          <div class="sidebar-user" id="sidebar-user"></div>
+        </aside>
+
+        <main class="main-content">
+          <!-- OVERVIEW -->
+          <section class="page-section" id="page-overview">
+            <div class="topbar">
+              <div>
+                <div class="topbar-title">📊 System Overview</div>
+                <div class="topbar-sub">SMART EXAM ANALYZER Administration</div>
+              </div>
+              <span class="badge badge-amber">🛡️ Admin</span>
+            </div>
+            <div class="grid-4 mb-24">
+              <div class="stat-card fade-in-1">
+                <div class="s-icon" style="background: rgba(0, 212, 170, 0.12)">
+                  🎓
+                </div>
+                <div class="s-val text-teal" id="ov-stu">—</div>
+                <div class="s-lbl">Total Students</div>
+              </div>
+              <div class="stat-card fade-in-2">
+                <div
+                  class="s-icon"
+                  style="background: rgba(255, 201, 71, 0.12)"
+                >
+                  👨‍🏫
+                </div>
+                <div class="s-val text-amber" id="ov-tea">—</div>
+                <div class="s-lbl">Total Teachers</div>
+              </div>
+              <div class="stat-card fade-in-3">
+                <div
+                  class="s-icon"
+                  style="background: rgba(74, 144, 226, 0.12)"
+                >
+                  📝
+                </div>
+                <div class="s-val text-blue" id="ov-tests">—</div>
+                <div class="s-lbl">Total Tests</div>
+              </div>
+              <div class="stat-card fade-in-4">
+                <div
+                  class="s-icon"
+                  style="background: rgba(124, 92, 191, 0.12)"
+                >
+                  📚
+                </div>
+                <div class="s-val" style="color: var(--purple)" id="ov-mats">
+                  —
+                </div>
+                <div class="s-lbl">Total Materials</div>
+              </div>
+            </div>
+            <div class="grid-2 mb-20">
+              <div class="card">
+                <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                  Users by Role
+                </div>
+                <div style="position: relative; height: 230px">
+                  <canvas id="ov-role-chart"></canvas>
+                </div>
+              </div>
+              <div class="card">
+                <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                  Quick Stats
+                </div>
+                <div class="alert alert-success" id="ov-msg">
+                  ✅ System is running normally
+                </div>
+                <div class="grid-2 mt-16">
+                  <div class="stat-card">
+                    <div class="s-val text-teal" id="ov-attempts">—</div>
+                    <div class="s-lbl">Test Attempts</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="s-val text-amber" id="ov-messages">—</div>
+                    <div class="s-lbl">Messages</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="flex-between mb-16">
+                <div class="fw-700 font-head" style="font-size: 15px">
+                  All Registered Users
+                </div>
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="openModal('add-user-modal')"
+                >
+                  + Add User
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Department</th>
+                      <th>Semester</th>
+                      <th>Joined</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- STUDENTS -->
+          <section class="page-section d-none" id="page-students">
+            <div class="topbar">
+              <div><div class="topbar-title">🎓 Students</div></div>
+              <div class="topbar-actions">
+                <input
+                  type="text"
+                  class="form-control"
+                  style="width: 200px; border-radius: 999px; padding: 8px 16px"
+                  placeholder="🔍 Search..."
+                  oninput="filterAdminUsers('student', this.value)"
+                />
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="
+                    document.getElementById('au-role').value = 'student';
+                    openModal('add-user-modal');
+                  "
+                >
+                  + Add Student
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Department</th>
+                      <th>Semester</th>
+                      <th>Joined</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stu-admin-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TEACHERS -->
+          <section class="page-section d-none" id="page-teachers">
+            <div class="topbar">
+              <div><div class="topbar-title">👨‍🏫 Teachers</div></div>
+              <div class="topbar-actions">
+                <input
+                  type="text"
+                  class="form-control"
+                  style="width: 200px; border-radius: 999px; padding: 8px 16px"
+                  placeholder="🔍 Search..."
+                  oninput="filterAdminUsers('teacher', this.value)"
+                />
+                <button
+                  class="btn btn-amber btn-sm"
+                  onclick="
+                    document.getElementById('au-role').value = 'teacher';
+                    openModal('add-user-modal');
+                  "
+                >
+                  + Add Teacher
+                </button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Department</th>
+                      <th>Joined</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tea-admin-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TESTS -->
+          <section class="page-section d-none" id="page-tests">
+            <div class="topbar">
+              <div><div class="topbar-title">📝 Tests</div></div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Subject</th>
+                      <th>Department</th>
+                      <th>Semester</th>
+                      <th>Questions</th>
+                      <th>Duration</th>
+                      <th>Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tests-admin-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- MATERIALS -->
+          <section class="page-section d-none" id="page-materials">
+            <div class="topbar">
+              <div><div class="topbar-title">📚 Materials</div></div>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Subject</th>
+                      <th>Type</th>
+                      <th>Department</th>
+                      <th>Uploaded By</th>
+                      <th>Size</th>
+                      <th>Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mats-admin-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div
+      class="modal-overlay d-none"
+      id="add-user-modal"
+      onclick="if (event.target === this) closeModal('add-user-modal');"
+    >
+      <div class="modal-box">
+        <div class="modal-title">➕ Add New User</div>
+        <div class="form-group">
+          <label>Role</label
+          ><select class="form-control" id="au-role">
+            <option value="student">🎓 Student</option>
+            <option value="teacher">👨‍🏫 Teacher</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full Name</label
+          ><input class="form-control" id="au-name" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label
+          ><input
+            class="form-control"
+            id="au-email"
+            type="email"
+            placeholder="email@college.edu"
+          />
+        </div>
+        <div class="form-group">
+          <label>Password (min 6 chars)</label
+          ><input
+            class="form-control"
+            id="au-pass"
+            type="password"
+            placeholder="Password"
+          />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+          <div class="form-group">
+            <label>Department</label
+            ><select class="form-control" id="au-dept">
+              <option>CSE</option>
+              <option>AI/ML</option>
+              <option>IT</option>
+              <option>DS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Semester</label
+            ><select class="form-control" id="au-sem">
+              <option value="">— (for teachers)</option>
+              <option>Semester 1</option>
+              <option>Semester 2</option>
+              <option>Semester 3</option>
+              <option>Semester 4</option>
+              <option>Semester 5</option>
+              <option>Semester 6</option>
+              <option>Semester 7</option>
+              <option>Semester 8</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal('add-user-modal')">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="au-btn" onclick="doAddUser()">
+            Add User →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ── Admin Login ──
+      async function doAdminLogin() {
+        const email = document.getElementById("adm-email").value.trim();
+        const pass = document.getElementById("adm-pass").value;
+        const btn = document.getElementById("adm-btn");
+        document.getElementById("admin-err").style.display = "none";
+        if (!email || !pass) {
+          showAdminErr("Fill all fields.");
+          return;
+        }
+        showLoader(btn, "Logging in...");
+        const res = await loginUser(email, pass);
+        hideLoader(btn);
+        if (!res.success) {
+          showAdminErr("❌ " + res.message);
+          return;
+        }
+        if (res.data.role !== "admin") {
+          showAdminErr("❌ This account is not an admin.");
+          return;
+        }
+        saveUser(res.data);
+        initAdminDash(res.data);
+      }
+      function showAdminErr(msg) {
+        const el = document.getElementById("admin-err");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+      function adminLogout() {
+        logout();
+      }
+
+      function initAdminDash(u) {
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("dash-screen").style.display = "block";
+        renderSidebarUser(u);
+        navTo("overview");
+      }
+
+      // Auto-login if session exists
+      const sess = getUser();
+      if (sess && sess.role === "admin") initAdminDash(sess);
+
+      const loaded = {};
+      function navTo(page) {
+        showPage(page);
+        if (!loaded[page]) {
+          loaded[page] = true;
+          pageLoad(page);
+        }
+      }
+      async function pageLoad(p) {
+        if (p === "overview") loadOverview();
+        if (p === "students") loadAdminStudents();
+        if (p === "teachers") loadAdminTeachers();
+        if (p === "tests") loadAdminTests();
+        if (p === "materials") loadAdminMats();
+      }
+
+      // ── OVERVIEW ──
+      let allAdminUsers = [];
+      async function loadOverview() {
+        const stats = await fetchAdminStats();
+        document.getElementById("ov-stu").textContent = stats.students || 0;
+        document.getElementById("ov-tea").textContent = stats.teachers || 0;
+        document.getElementById("ov-tests").textContent = stats.tests || 0;
+        document.getElementById("ov-mats").textContent = stats.materials || 0;
+        document.getElementById("ov-attempts").textContent =
+          stats.attempts || 0;
+        document.getElementById("ov-messages").textContent =
+          stats.messages || 0;
+
+        // Role chart
+        if (window._orc) window._orc.destroy();
+        window._orc = new Chart(
+          document.getElementById("ov-role-chart").getContext("2d"),
+          {
+            type: "doughnut",
+            data: {
+              labels: ["Students", "Teachers", "Admin"],
+              datasets: [
+                {
+                  data: [stats.students || 0, stats.teachers || 0, 1],
+                  backgroundColor: ["#00D4AA", "#FFC947", "#FF6B6B"],
+                  borderColor: "transparent",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "right",
+                  labels: { color: "#9BA3C4", font: { size: 12 }, padding: 14 },
+                },
+              },
+            },
+          },
+        );
+
+        // Users table
+        allAdminUsers = await fetchAdminUsers();
+        renderAdminUsersTable(allAdminUsers, "ov-users-tbody");
+      }
+
+      function renderAdminUsersTable(data, tbodyId) {
+        document.getElementById(tbodyId).innerHTML =
+          data
+            .map(
+              (u) => `
+    <tr>
+      <td class="fw-700">${u.name}</td>
+      <td class="text-muted text-sm">${u.email}</td>
+      <td><span class="badge ${u.role === "student" ? "badge-teal" : "badge-amber"}">${u.role}</span></td>
+      <td>${u.department || "—"}</td>
+      <td>${u.semester || "—"}</td>
+      <td class="text-xs text-muted">${u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "—"}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="doDeleteUser(${u.id},'${tbodyId}')">🗑 Delete</button>
+      </td>
+    </tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No users found.</td></tr>';
+      }
+
+      // ── STUDENTS ADMIN ──
+      async function loadAdminStudents() {
+        const users = await fetchAdminUsers("student");
+        document.getElementById("stu-admin-tbody").innerHTML =
+          users
+            .map(
+              (u) => `
+    <tr><td class="fw-700">${u.name}</td><td class="text-muted">${u.email}</td>
+    <td><span class="badge badge-teal">${u.department || "—"}</span></td>
+    <td>${u.semester || "—"}</td>
+    <td class="text-xs text-muted">${u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "—"}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="doDeleteUser(${u.id},'stu-admin-tbody')">🗑</button></td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">No students yet.</td></tr>';
+      }
+
+      // ── TEACHERS ADMIN ──
+      async function loadAdminTeachers() {
+        const users = await fetchAdminUsers("teacher");
+        document.getElementById("tea-admin-tbody").innerHTML =
+          users
+            .map(
+              (u) => `
+    <tr><td class="fw-700">${u.name}</td><td class="text-muted">${u.email}</td>
+    <td><span class="badge badge-amber">${u.department || "—"}</span></td>
+    <td class="text-xs text-muted">${u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "—"}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="doDeleteUser(${u.id},'tea-admin-tbody')">🗑</button></td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text3)">No teachers yet.</td></tr>';
+      }
+
+      // ── TESTS ADMIN ──
+      async function loadAdminTests() {
+        const tests = await fetchTests();
+        document.getElementById("tests-admin-tbody").innerHTML =
+          tests
+            .map(
+              (t) => `
+    <tr><td class="fw-700">${t.title}</td><td>${t.subject}</td>
+    <td><span class="badge badge-teal">${t.department}</span></td>
+    <td>${t.semester}</td>
+    <td class="fw-700 text-amber">${t.question_count || 0}</td>
+    <td>${t.duration} min</td><td>${t.scheduled_at || "—"}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="doAdminDeleteTest(${t.id})">🗑</button></td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">No tests yet.</td></tr>';
+      }
+      async function doAdminDeleteTest(id) {
+        if (!confirm("Delete this test?")) return;
+        const res = await deleteTest(id);
+        if (res.success) {
+          loaded["tests"] = false;
+          loadAdminTests();
+          toast("Test deleted", "info");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ── MATERIALS ADMIN ──
+      async function loadAdminMats() {
+        const mats = await fetchMaterials();
+        const icons = { pdf: "📄", video: "🎥", pyq: "📋" };
+        document.getElementById("mats-admin-tbody").innerHTML =
+          mats
+            .map(
+              (m) => `
+    <tr><td class="fw-700">${m.title}</td><td>${m.subject}</td>
+    <td>${icons[m.type]} ${m.type.toUpperCase()}</td>
+    <td><span class="badge badge-teal">${m.department}</span></td>
+    <td>${m.uploader || "—"}</td>
+    <td class="text-muted">${m.file_size || "—"}</td>
+    <td class="text-xs text-muted">${m.created_at ? new Date(m.created_at).toLocaleDateString("en-IN") : "—"}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="doAdminDeleteMat(${m.id})">🗑</button></td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">No materials yet.</td></tr>';
+      }
+      async function doAdminDeleteMat(id) {
+        if (!confirm("Delete this material?")) return;
+        const res = await deleteMaterial(id);
+        if (res.success) {
+          loaded["materials"] = false;
+          loadAdminMats();
+          toast("Deleted", "info");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ── DELETE USER ──
+      async function doDeleteUser(id, tbodyId) {
+        if (!confirm("Delete this user permanently? This cannot be undone."))
+          return;
+        const res = await adminDeleteUser(id);
+        if (res.success) {
+          loaded["overview"] = false;
+          loaded["students"] = false;
+          loaded["teachers"] = false;
+          navTo("overview");
+          toast("User deleted", "info");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ── ADD USER ──
+      async function doAddUser() {
+        const role = document.getElementById("au-role").value;
+        const name = document.getElementById("au-name").value.trim();
+        const email = document.getElementById("au-email").value.trim();
+        const pass = document.getElementById("au-pass").value;
+        const dept = document.getElementById("au-dept").value;
+        const sem = document.getElementById("au-sem").value;
+        if (!name || !email || pass.length < 6) {
+          toast("Fill all fields. Password must be 6+ chars.", "error");
+          return;
+        }
+        const btn = document.getElementById("au-btn");
+        showLoader(btn, "Adding...");
+        const res = await adminAddUser({
+          name,
+          email,
+          password: pass,
+          role,
+          department: dept,
+          semester: sem,
+        });
+        hideLoader(btn);
+        if (res.success) {
+          closeModal("add-user-modal");
+          ["au-name", "au-email", "au-pass"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+          );
+          loaded["overview"] = false;
+          loaded["students"] = false;
+          loaded["teachers"] = false;
+          navTo("overview");
+          toast(role.charAt(0).toUpperCase() + role.slice(1) + " added! ✅");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ── FILTER ──
+      async function filterAdminUsers(role, q) {
+        const users = await fetchAdminUsers(role);
+        const filtered = users.filter(
+          (u) =>
+            !q ||
+            u.name.toLowerCase().includes(q.toLowerCase()) ||
+            u.email.toLowerCase().includes(q.toLowerCase()),
+        );
+        const tbodyId =
+          role === "student" ? "stu-admin-tbody" : "tea-admin-tbody";
+        document.getElementById(tbodyId).innerHTML =
+          filtered
+            .map(
+              (u) => `
+    <tr><td class="fw-700">${u.name}</td><td class="text-muted">${u.email}</td>
+    <td><span class="badge ${role === "student" ? "badge-teal" : "badge-amber"}">${u.department || "—"}</span></td>
+    ${role === "student" ? `<td>${u.semester || "—"}</td>` : ""}
+    <td class="text-xs text-muted">${u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "—"}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="doDeleteUser(${u.id},'${tbodyId}')">🗑</button></td></tr>`,
+            )
+            .join("") ||
+          `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3)">No ${role}s found.</td></tr>`;
+      }
+    </script>
+  </body>
+</html>

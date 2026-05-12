@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Teacher Dashboard — SMART EXAM ANALYZER</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="../js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-layout wrapper">
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="l-icon">👨‍🏫</div>
+          <div>
+            <div class="l-name">SMART EXAM ANALYZER</div>
+            <div class="l-sub">Teacher Portal</div>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <button
+            class="nav-item active"
+            data-page="dashboard"
+            onclick="navTo('dashboard')"
+          >
+            <span class="n-icon">🏠</span>Dashboard
+          </button>
+          <button
+            class="nav-item"
+            data-page="students"
+            onclick="navTo('students')"
+          >
+            <span class="n-icon">👨‍🎓</span>My Students
+          </button>
+          <button
+            class="nav-item"
+            data-page="content"
+            onclick="navTo('content')"
+          >
+            <span class="n-icon">📤</span>Upload Content
+          </button>
+          <button class="nav-item" data-page="tests" onclick="navTo('tests')">
+            <span class="n-icon">🧪</span>Test Management
+          </button>
+          <button
+            class="nav-item"
+            data-page="analytics"
+            onclick="navTo('analytics')"
+          >
+            <span class="n-icon">📈</span>Class Analytics
+          </button>
+          <button
+            class="nav-item"
+            data-page="messages"
+            onclick="navTo('messages')"
+          >
+            <span class="n-icon">💬</span>Messages
+          </button>
+        </div>
+        <div class="nav-section" style="margin-top: 8px">
+          <div class="nav-label">Account</div>
+          <button
+            class="nav-item"
+            data-page="profile"
+            onclick="navTo('profile')"
+          >
+            <span class="n-icon">👤</span>My Profile
+          </button>
+          <button class="nav-item" onclick="logout()">
+            <span class="n-icon">🚪</span>Logout
+          </button>
+        </div>
+        <div class="sidebar-user" id="sidebar-user"></div>
+      </aside>
+
+      <main class="main-content">
+        <!-- DASHBOARD -->
+        <section class="page-section" id="page-dashboard">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title" id="t-greeting">Dashboard</div>
+              <div class="topbar-sub" id="t-sub"></div>
+            </div>
+            <div class="topbar-actions">
+              <button
+                class="btn btn-amber btn-sm"
+                onclick="
+                  navTo('tests');
+                  openModal('create-test-modal');
+                "
+              >
+                + Create Test
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="navTo('content')">
+                + Upload Material
+              </button>
+            </div>
+          </div>
+          <div class="grid-4 mb-24">
+            <div class="stat-card fade-in-1">
+              <div class="s-icon" style="background: rgba(0, 212, 170, 0.12)">
+                👨‍🎓
+              </div>
+              <div class="s-val text-teal" id="ts-stu">—</div>
+              <div class="s-lbl">Students</div>
+            </div>
+            <div class="stat-card fade-in-2">
+              <div class="s-icon" style="background: rgba(255, 107, 107, 0.12)">
+                ⚠️
+              </div>
+              <div class="s-val text-coral" id="ts-weak">—</div>
+              <div class="s-lbl">Need Attention</div>
+            </div>
+            <div class="stat-card fade-in-3">
+              <div class="s-icon" style="background: rgba(255, 201, 71, 0.12)">
+                🧪
+              </div>
+              <div class="s-val text-amber" id="ts-tests">—</div>
+              <div class="s-lbl">Tests Created</div>
+            </div>
+            <div class="stat-card fade-in-4">
+              <div class="s-icon" style="background: rgba(74, 144, 226, 0.12)">
+                📚
+              </div>
+              <div class="s-val text-blue" id="ts-mats">—</div>
+              <div class="s-lbl">Materials Uploaded</div>
+            </div>
+          </div>
+          <div class="grid-2 mb-20">
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Class Performance
+              </div>
+              <div style="position: relative; height: 230px">
+                <canvas id="t-dist-chart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Subject-wise Avg
+              </div>
+              <div style="position: relative; height: 230px">
+                <canvas id="t-sub-chart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="flex-between mb-16">
+                <div class="fw-700 font-head" style="font-size: 15px">
+                  ⚠️ Needs Help
+                </div>
+                <button
+                  class="btn btn-danger btn-sm"
+                  onclick="navTo('students')"
+                >
+                  View All
+                </button>
+              </div>
+              <div id="weak-list">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                📋 Activity
+              </div>
+              <div id="t-activity"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STUDENTS -->
+        <section class="page-section d-none" id="page-students">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">👨‍🎓 My Students</div>
+              <div class="topbar-sub">Monitor individual performance</div>
+            </div>
+            <div class="topbar-actions">
+              <input
+                type="text"
+                class="form-control"
+                style="width: 200px; border-radius: 999px; padding: 8px 16px"
+                placeholder="🔍 Search..."
+                id="stu-search"
+                oninput="filterStudents()"
+              />
+              <select
+                class="form-control"
+                style="width: 160px"
+                id="stu-filter"
+                onchange="filterStudents()"
+              >
+                <option value="">All Students</option>
+                <option value="weak">⚠️ Below 60%</option>
+                <option value="avg">📊 60–80%</option>
+                <option value="good">🌟 Above 80%</option>
+              </select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Dept / Sem</th>
+                    <th>Avg Score</th>
+                    <th>Tests</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="stu-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Student detail modal -->
+          <div
+            class="modal-overlay d-none"
+            id="stu-modal"
+            onclick="if (event.target === this) closeModal('stu-modal');"
+          >
+            <div class="modal-box" style="max-width: 600px">
+              <div class="modal-title" id="sm-name">Student Details</div>
+              <div class="grid-2 mb-16">
+                <div class="stat-card">
+                  <div class="s-val text-teal" id="sm-avg">—</div>
+                  <div class="s-lbl">Avg Score</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-amber" id="sm-tests">—</div>
+                  <div class="s-lbl">Tests Taken</div>
+                </div>
+              </div>
+              <div
+                style="position: relative; height: 180px; margin-bottom: 16px"
+              >
+                <canvas id="sm-chart"></canvas>
+              </div>
+              <div class="alert alert-info" id="sm-tip"></div>
+              <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('stu-modal')">
+                  Close
+                </button>
+                <button
+                  class="btn btn-primary"
+                  onclick="
+                    closeModal('stu-modal');
+                    navTo('messages');
+                  "
+                >
+                  💬 Message
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- UPLOAD CONTENT -->
+        <section class="page-section d-none" id="page-content">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">📤 Upload Content</div>
+              <div class="topbar-sub">Add study materials for students</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="fw-700 font-head mb-20" style="font-size: 15px">
+                Upload New Material
+              </div>
+              <div class="form-group">
+                <label>Title</label
+                ><input
+                  class="form-control"
+                  id="m-title"
+                  placeholder="e.g. DS Unit 3 — Trees"
+                />
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label>Subject</label
+                  ><input
+                    class="form-control"
+                    id="m-sub"
+                    placeholder="e.g. Data Structures"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Type</label
+                  ><select class="form-control" id="m-type">
+                    <option value="pdf">📄 PDF/Notes</option>
+                    <option value="video">🎥 Video</option>
+                    <option value="pyq">📋 PYQ</option>
+                  </select>
+                </div>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label>Department</label
+                  ><select class="form-control" id="m-dept">
+                    <option>CSE</option>
+                    <option>AI/ML</option>
+                    <option>IT</option>
+                    <option>DS</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Semester</label
+                  ><select class="form-control" id="m-sem">
+                    <option>Semester 1</option>
+                    <option>Semester 2</option>
+                    <option>Semester 3</option>
+                    <option>Semester 4</option>
+                    <option>Semester 5</option>
+                    <option>Semester 6</option>
+                    <option>Semester 7</option>
+                    <option>Semester 8</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>File</label>
+                <div
+                  style="
+                    border: 2px dashed rgba(0, 212, 170, 0.3);
+                    border-radius: var(--r-md);
+                    padding: 24px;
+                    text-align: center;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                  "
+                  onclick="document.getElementById('m-file').click()"
+                  id="drop-z"
+                >
+                  <div style="font-size: 28px; margin-bottom: 8px">📁</div>
+                  <div class="fw-700 text-sm" id="drop-lbl">
+                    Click to select file
+                  </div>
+                  <div class="text-xs text-muted mt-8">
+                    PDF, MP4, DOC · Max 50MB
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="m-file"
+                  class="d-none"
+                  onchange="
+                    document.getElementById('drop-lbl').textContent =
+                      '✅ ' + this.files[0].name
+                  "
+                />
+              </div>
+              <button
+                class="btn btn-primary btn-full"
+                id="upload-btn"
+                onclick="doUploadMat()"
+              >
+                📤 Upload Material
+              </button>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Your Uploads
+              </div>
+              <div id="t-mats-list">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEST MANAGEMENT -->
+        <section class="page-section d-none" id="page-tests">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">🧪 Test Management</div>
+              <div class="topbar-sub">Create and manage tests</div>
+            </div>
+            <button
+              class="btn btn-amber"
+              onclick="openModal('create-test-modal')"
+            >
+              + Create Test
+            </button>
+          </div>
+          <div class="grid-2 mb-20">
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                All Tests
+              </div>
+              <div id="t-tests-list">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                ➕ Add Question
+              </div>
+              <div class="form-group">
+                <label>Select Test</label
+                ><select class="form-control" id="q-test-sel">
+                  <option value="">Select test...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Question</label
+                ><textarea
+                  class="form-control"
+                  id="q-txt"
+                  rows="3"
+                  placeholder="Enter your question here..."
+                ></textarea>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+              >
+                <div class="form-group">
+                  <label>Option A</label
+                  ><input
+                    class="form-control"
+                    id="q-a"
+                    placeholder="Option A"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Option B</label
+                  ><input
+                    class="form-control"
+                    id="q-b"
+                    placeholder="Option B"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Option C</label
+                  ><input
+                    class="form-control"
+                    id="q-c"
+                    placeholder="Option C"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Option D</label
+                  ><input
+                    class="form-control"
+                    id="q-d"
+                    placeholder="Option D"
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Correct Answer</label>
+                <select class="form-control" id="q-ans">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Marks for this question</label
+                ><input
+                  class="form-control"
+                  id="q-marks"
+                  type="number"
+                  value="2"
+                  min="1"
+                />
+              </div>
+              <button
+                class="btn btn-primary btn-full"
+                id="add-q-btn"
+                onclick="doAddQuestion()"
+              >
+                ➕ Add Question
+              </button>
+            </div>
+          </div>
+          <!-- Create Test Modal -->
+          <div
+            class="modal-overlay d-none"
+            id="create-test-modal"
+            onclick="
+              if (event.target === this) closeModal('create-test-modal');
+            "
+          >
+            <div class="modal-box">
+              <div class="modal-title">🧪 Create New Test</div>
+              <div class="form-group">
+                <label>Test Title</label
+                ><input
+                  class="form-control"
+                  id="ct-title"
+                  placeholder="e.g. Unit Test 3 — OS"
+                />
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label>Subject</label
+                  ><input
+                    class="form-control"
+                    id="ct-sub"
+                    placeholder="e.g. OS"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Date</label
+                  ><input class="form-control" type="date" id="ct-date" />
+                </div>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label>Duration (minutes)</label
+                  ><input
+                    class="form-control"
+                    type="number"
+                    id="ct-dur"
+                    placeholder="30"
+                    value="30"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Total Marks</label
+                  ><input
+                    class="form-control"
+                    type="number"
+                    id="ct-marks"
+                    placeholder="20"
+                    value="20"
+                  />
+                </div>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+              >
+                <div class="form-group">
+                  <label>Department</label
+                  ><select class="form-control" id="ct-dept">
+                    <option>CSE</option>
+                    <option>AI/ML</option>
+                    <option>IT</option>
+                    <option>DS</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Semester</label
+                  ><select class="form-control" id="ct-sem">
+                    <option>Semester 1</option>
+                    <option>Semester 2</option>
+                    <option>Semester 3</option>
+                    <option>Semester 4</option>
+                    <option>Semester 5</option>
+                    <option>Semester 6</option>
+                    <option>Semester 7</option>
+                    <option>Semester 8</option>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button
+                  class="btn btn-ghost"
+                  onclick="closeModal('create-test-modal')"
+                >
+                  Cancel
+                </button>
+                <button
+                  class="btn btn-amber"
+                  id="ct-btn"
+                  onclick="doCreateTest()"
+                >
+                  Create Test →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CLASS ANALYTICS -->
+        <section class="page-section d-none" id="page-analytics">
+          <div class="topbar">
+            <div><div class="topbar-title">📈 Class Analytics</div></div>
+          </div>
+          <div class="grid-4 mb-24">
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(0, 212, 170, 0.12)">
+                📊
+              </div>
+              <div class="s-val text-teal" id="ca-avg">—</div>
+              <div class="s-lbl">Class Average</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(74, 144, 226, 0.12)">
+                ✅
+              </div>
+              <div class="s-val text-blue" id="ca-pass">—</div>
+              <div class="s-lbl">Pass Rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(255, 107, 107, 0.12)">
+                📉
+              </div>
+              <div class="s-val text-coral" id="ca-weak">—</div>
+              <div class="s-lbl">Weakest Subject</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(255, 201, 71, 0.12)">
+                🌟
+              </div>
+              <div class="s-val text-amber" id="ca-best">—</div>
+              <div class="s-lbl">Best Subject</div>
+            </div>
+          </div>
+          <div class="grid-2 mb-20">
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Score Distribution
+              </div>
+              <div style="position: relative; height: 240px">
+                <canvas id="ca-dist"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Subject Averages
+              </div>
+              <div style="position: relative; height: 240px">
+                <canvas id="ca-sub"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="fw-700 font-head mb-16" style="font-size: 15px">
+              Leaderboard
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th>Avg Score</th>
+                    <th>Tests Taken</th>
+                  </tr>
+                </thead>
+                <tbody id="ca-lb"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="page-section d-none" id="page-messages">
+          <div class="topbar">
+            <div><div class="topbar-title">💬 Messages</div></div>
+          </div>
+          <div class="chat-wrap">
+            <div class="chat-list">
+              <div class="chat-list-header">Students</div>
+              <div id="t-contacts">
+                <div class="text-muted text-sm" style="padding: 16px">
+                  Loading...
+                </div>
+              </div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-header" id="t-chat-hdr">
+                <div style="font-size: 24px">💬</div>
+                <div class="fw-700 text-sm">Select a student</div>
+              </div>
+              <div class="chat-messages" id="t-chat-msgs">
+                <div
+                  style="
+                    text-align: center;
+                    color: var(--text3);
+                    font-size: 13px;
+                    margin-top: 60px;
+                  "
+                >
+                  Select a student to chat
+                </div>
+              </div>
+              <div class="chat-input">
+                <input
+                  type="text"
+                  id="t-msg-in"
+                  placeholder="Type a message..."
+                  onkeydown="if (event.key === 'Enter') tSendMsg();"
+                />
+                <button class="btn btn-primary btn-sm" onclick="tSendMsg()">
+                  Send ✈️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="page-section d-none" id="page-profile">
+          <div class="topbar">
+            <div class="topbar-title">👤 My Profile</div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="text-align: center; padding: 20px 0 28px">
+                <div
+                  style="
+                    position: relative;
+                    display: inline-block;
+                    cursor: pointer;
+                  "
+                  onclick="document.getElementById('tp-photo-in').click()"
+                >
+                  <img
+                    id="tp-photo"
+                    style="
+                      width: 100px;
+                      height: 100px;
+                      border-radius: 50%;
+                      border: 3px solid var(--amber);
+                      object-fit: cover;
+                    "
+                    src="https://api.dicebear.com/7.x/avataaars/svg?seed=teacher"
+                    alt=""
+                  />
+                  <div
+                    style="
+                      position: absolute;
+                      bottom: 4px;
+                      right: 4px;
+                      width: 28px;
+                      height: 28px;
+                      border-radius: 50%;
+                      background: var(--amber);
+                      color: var(--navy);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 13px;
+                      border: 2px solid var(--navy2);
+                    "
+                  >
+                    ✏️
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="tp-photo-in"
+                  accept="image/*"
+                  class="d-none"
+                />
+                <div
+                  class="fw-800 font-head mt-12"
+                  style="font-size: 20px"
+                  id="tp-name-disp"
+                >
+                  —
+                </div>
+                <span class="badge badge-amber mt-12">Faculty</span>
+              </div>
+              <div class="divider"></div>
+              <div class="form-group">
+                <label>Full Name</label
+                ><input class="form-control" id="tp-name" />
+              </div>
+              <div class="form-group">
+                <label>Email</label
+                ><input
+                  class="form-control"
+                  id="tp-email"
+                  type="email"
+                  readonly
+                  style="opacity: 0.6"
+                />
+              </div>
+              <div class="form-group">
+                <label>Department</label
+                ><select class="form-control" id="tp-dept">
+                  <option>CSE</option>
+                  <option>AI/ML</option>
+                  <option>IT</option>
+                  <option>DS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label
+                  >New Password
+                  <span style="color: var(--text3)"
+                    >(leave blank to keep same)</span
+                  ></label
+                ><input
+                  class="form-control"
+                  id="tp-pass"
+                  type="password"
+                  placeholder="New password"
+                />
+              </div>
+              <button class="btn btn-amber btn-full" onclick="tSaveProfile()">
+                💾 Save Profile
+              </button>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-20" style="font-size: 15px">
+                Teaching Summary
+              </div>
+              <div class="grid-2 mb-20">
+                <div class="stat-card">
+                  <div class="s-val text-amber" id="tps-stu">—</div>
+                  <div class="s-lbl">Students</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-teal" id="tps-mats">—</div>
+                  <div class="s-lbl">Materials</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-blue" id="tps-tests">—</div>
+                  <div class="s-lbl">Tests</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-coral" id="tps-weak">—</div>
+                  <div class="s-lbl">Weak Students</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const user = requireAuth("teacher");
+      if (!user) throw "";
+      renderSidebarUser(user);
+      const h = new Date().getHours();
+      document.getElementById("t-greeting").textContent =
+        (h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening") +
+        ", " +
+        user.name +
+        "! 👋";
+      document.getElementById("t-sub").textContent =
+        new Date().toLocaleDateString("en-IN", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        });
+      document.getElementById("tp-photo").src = user.photo
+        ? API.replace("/api", "") + "/" + user.photo
+        : "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.name;
+      document.getElementById("tp-name-disp").textContent = user.name;
+      document.getElementById("tp-name").value = user.name;
+      document.getElementById("tp-email").value = user.email;
+      document.getElementById("tp-dept").value = user.department || "CSE";
+      setPhotoPreview("tp-photo-in", "tp-photo");
+
+      const loaded = {};
+      function navTo(page) {
+        showPage(page);
+        if (!loaded[page]) {
+          loaded[page] = true;
+          pageLoad(page);
+        }
+      }
+
+      async function pageLoad(p) {
+        if (p === "dashboard") loadTDash();
+        if (p === "students") loadStudents();
+        if (p === "content") loadContent();
+        if (p === "tests") loadTTests();
+        if (p === "analytics") loadClassAn();
+        if (p === "messages") loadTContacts();
+        if (p === "profile") loadTProfileStats();
+      }
+
+      // ══ DASHBOARD ══
+      async function loadTDash() {
+        const [students, mats, tests, classData] = await Promise.all([
+          fetchStudents({ department: user.department }),
+          fetchMaterials({ department: user.department }),
+          fetchTests({ department: user.department }),
+          fetchClassAnalytics(user.department),
+        ]);
+        const weak = students.filter((s) => parseFloat(s.avg_score || 0) < 60);
+        document.getElementById("ts-stu").textContent = students.length;
+        document.getElementById("ts-weak").textContent = weak.length;
+        document.getElementById("ts-tests").textContent = tests.length;
+        document.getElementById("ts-mats").textContent = mats.length;
+
+        // Activity
+        const msgs = await fetchContacts();
+        const unread = msgs.reduce((a, c) => a + (c.unread || 0), 0);
+        document.getElementById("t-activity").innerHTML = `
+    <div class="alert alert-success">✅ ${tests.length} tests created this semester</div>
+    <div class="alert alert-info">📚 ${mats.length} materials available for students</div>
+    <div class="alert alert-warning">⚠️ ${weak.length} students need attention</div>
+    <div class="alert ${unread > 0 ? "alert-danger" : "alert-info"}">💬 ${unread > 0 ? unread + " unread messages" : "No new messages"}</div>`;
+
+        // Weak list
+        const wl = document.getElementById("weak-list");
+        wl.innerHTML =
+          weak
+            .slice(0, 5)
+            .map(
+              (s) => `
+    <div class="flex-between mb-12" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div class="fw-700 text-sm">${s.name}</div><div class="text-xs text-muted">${s.email}</div></div>
+      <div class="flex gap-8" style="align-items:center">
+        <span class="badge badge-coral">${parseFloat(s.avg_score || 0).toFixed(0)}%</span>
+        <button class="btn btn-secondary btn-sm" onclick="viewStudent(${s.id})">View</button>
+      </div>
+    </div>`,
+            )
+            .join("") ||
+          '<div class="text-muted text-sm">All students performing well! 🎉</div>';
+
+        // Charts
+        if (window._tdc) window._tdc.destroy();
+        const dist = classData?.distribution || {};
+        window._tdc = new Chart(
+          document.getElementById("t-dist-chart").getContext("2d"),
+          {
+            type: "doughnut",
+            data: {
+              labels: ["A (≥90%)", "B (75-89%)", "C (60-74%)", "F (<60%)"],
+              datasets: [
+                {
+                  data: [
+                    dist.a_range || 0,
+                    dist.b_range || 0,
+                    dist.c_range || 0,
+                    dist.f_range || 0,
+                  ],
+                  backgroundColor: ["#00D4AA", "#4A90E2", "#FFC947", "#FF6B6B"],
+                  borderColor: "transparent",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "right",
+                  labels: { color: "#9BA3C4", font: { size: 11 }, padding: 12 },
+                },
+              },
+            },
+          },
+        );
+        if (window._tsc) window._tsc.destroy();
+        const subjs = classData?.subjects || [];
+        if (subjs.length) {
+          window._tsc = new Chart(
+            document.getElementById("t-sub-chart").getContext("2d"),
+            {
+              type: "bar",
+              data: {
+                labels: subjs.map((s) => s.subject.split(" ")[0]),
+                datasets: [
+                  {
+                    data: subjs.map((s) => s.class_avg),
+                    backgroundColor: "rgba(0,212,170,.6)",
+                    borderRadius: 6,
+                  },
+                ],
+              },
+              options: {
+                ...chartDefaults(),
+                scales: {
+                  y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: "rgba(255,255,255,.05)" },
+                    ticks: {
+                      color: "#9BA3C4",
+                      font: { size: 10 },
+                      callback: (v) => v + "%",
+                    },
+                  },
+                  x: {
+                    grid: { display: false },
+                    ticks: { color: "#9BA3C4", font: { size: 10 } },
+                  },
+                },
+              },
+            },
+          );
+        }
+      }
+
+      // ══ STUDENTS ══
+      let allStudents = [];
+      async function loadStudents() {
+        allStudents = await fetchStudents({ department: user.department });
+        renderStuTable(allStudents);
+      }
+      function renderStuTable(data) {
+        document.getElementById("stu-tbody").innerHTML =
+          data
+            .map((s) => {
+              const avg = parseFloat(s.avg_score || 0);
+              const cls =
+                avg >= 80
+                  ? "badge-teal"
+                  : avg >= 60
+                    ? "badge-amber"
+                    : "badge-coral";
+              const status =
+                avg >= 80 ? "Good 🌟" : avg >= 60 ? "Average" : "⚠️ Needs Help";
+              return `<tr>
+      <td class="fw-700">${s.name}</td>
+      <td class="text-muted text-sm">${s.email}</td>
+      <td><span class="badge badge-blue">${s.department || "—"}</span> ${s.semester || "—"}</td>
+      <td><span class="fw-800 text-teal">${avg.toFixed(0) || 0}%</span></td>
+      <td>${s.tests_taken || 0}</td>
+      <td><span class="badge ${cls}">${status}</span></td>
+      <td class="flex gap-8">
+        <button class="btn btn-secondary btn-sm" onclick="viewStudent(${s.id})">📊 View</button>
+        <button class="btn btn-ghost btn-sm" onclick="navTo('messages')">💬</button>
+      </td>
+    </tr>`;
+            })
+            .join("") ||
+          '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No students found.</td></tr>';
+      }
+      function filterStudents() {
+        const q = document.getElementById("stu-search").value.toLowerCase();
+        const f = document.getElementById("stu-filter").value;
+        let data = allStudents.filter(
+          (s) =>
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            s.email.toLowerCase().includes(q),
+        );
+        if (f === "weak")
+          data = data.filter((s) => parseFloat(s.avg_score || 0) < 60);
+        if (f === "avg")
+          data = data.filter(
+            (s) =>
+              parseFloat(s.avg_score || 0) >= 60 &&
+              parseFloat(s.avg_score || 0) <= 80,
+          );
+        if (f === "good")
+          data = data.filter((s) => parseFloat(s.avg_score || 0) > 80);
+        renderStuTable(data);
+      }
+      let smChart = null;
+      async function viewStudent(id) {
+        const data = await fetchStudentById(id);
+        if (!data) {
+          toast("Failed to load student", "error");
+          return;
+        }
+        const s = data.student;
+        document.getElementById("sm-name").textContent = "📊 " + s.name;
+        document.getElementById("sm-avg").textContent = data.avg_score + "%";
+        document.getElementById("sm-tests").textContent = data.total_tests;
+        const avg = data.avg_score;
+        document.getElementById("sm-tip").textContent =
+          avg < 60
+            ? "⚠️ Urgent: needs extra support. Consider 1-on-1 session."
+            : avg < 80
+              ? "📌 Average student. Encourage more practice."
+              : "🌟 Performing well! Keep motivating.";
+        openModal("stu-modal");
+        if (smChart) smChart.destroy();
+        const attempts = data.attempts || [];
+        if (attempts.length) {
+          smChart = new Chart(
+            document.getElementById("sm-chart").getContext("2d"),
+            {
+              type: "line",
+              data: {
+                labels: attempts.map((a) => a.subject || "Test"),
+                datasets: [
+                  {
+                    data: attempts.map((a) => parseFloat(a.percentage)),
+                    borderColor: "#00D4AA",
+                    backgroundColor: "rgba(0,212,170,.1)",
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: "#00D4AA",
+                    pointRadius: 5,
+                  },
+                ],
+              },
+              options: {
+                ...chartDefaults(),
+                scales: {
+                  y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: "rgba(255,255,255,.05)" },
+                    ticks: {
+                      color: "#9BA3C4",
+                      font: { size: 10 },
+                      callback: (v) => v + "%",
+                    },
+                  },
+                  x: {
+                    grid: { display: false },
+                    ticks: { color: "#9BA3C4", font: { size: 10 } },
+                  },
+                },
+              },
+            },
+          );
+        } else {
+          document.getElementById("sm-chart").parentElement.innerHTML =
+            '<div class="text-muted text-sm" style="text-align:center;padding-top:60px">No test data yet.</div>';
+        }
+      }
+
+      // ══ CONTENT ══
+      async function loadContent() {
+        const mats = await fetchMaterials({ department: user.department });
+        const myMats = mats.filter(
+          (m) =>
+            m.uploaded_by == user.id ||
+            (m.uploader && m.uploader === user.name),
+        );
+        const icons = { pdf: "📄", video: "🎥", pyq: "📋" };
+        document.getElementById("t-mats-list").innerHTML =
+          myMats
+            .map(
+              (m) => `
+    <div class="flex-between mb-12" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div class="flex gap-8" style="align-items:center"><span style="font-size:20px">${icons[m.type]}</span>
+        <div><div class="fw-700 text-sm">${m.title}</div><div class="text-xs text-muted">${m.subject} · ${m.file_size || "—"}</div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="doDeleteMat(${m.id})">🗑</button>
+    </div>`,
+            )
+            .join("") ||
+          '<div class="text-muted text-sm">No materials uploaded yet.</div>';
+      }
+      async function doUploadMat() {
+        const title = document.getElementById("m-title").value.trim();
+        if (!title) {
+          toast("Enter a title", "error");
+          return;
+        }
+        const fd = new FormData();
+        fd.append("title", title);
+        fd.append(
+          "subject",
+          document.getElementById("m-sub").value || "General",
+        );
+        fd.append("type", document.getElementById("m-type").value);
+        fd.append("department", document.getElementById("m-dept").value);
+        fd.append("semester", document.getElementById("m-sem").value);
+        const f = document.getElementById("m-file").files[0];
+        if (f) fd.append("file", f);
+        const btn = document.getElementById("upload-btn");
+        showLoader(btn, "Uploading...");
+        const res = await uploadMaterial(fd);
+        hideLoader(btn);
+        if (res.success) {
+          document.getElementById("m-title").value = "";
+          document.getElementById("drop-lbl").textContent =
+            "Click to select file";
+          loadContent();
+          toast("Material uploaded! 📤");
+        } else toast("Error: " + res.message, "error");
+      }
+      async function doDeleteMat(id) {
+        if (!confirm("Delete this material?")) return;
+        const res = await deleteMaterial(id);
+        if (res.success) {
+          loadContent();
+          toast("Deleted", "info");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ══ TESTS ══
+      async function loadTTests() {
+        const tests = await fetchTests({ department: user.department });
+        const sel = document.getElementById("q-test-sel");
+        sel.innerHTML =
+          '<option value="">Select test...</option>' +
+          tests
+            .map((t) => `<option value="${t.id}">${t.title}</option>`)
+            .join("");
+        document.getElementById("t-tests-list").innerHTML =
+          tests
+            .map(
+              (t) => `
+    <div class="card card-sm mb-12">
+      <div class="flex-between mb-8"><span class="badge badge-teal">${t.subject}</span><span class="text-xs text-muted">${t.scheduled_at || "—"}</span></div>
+      <div class="fw-700 text-sm mb-4">${t.title}</div>
+      <div class="text-xs text-muted mb-12">${t.duration} min · ${t.total_marks} marks · ${t.question_count || 0} questions</div>
+      <div class="flex gap-8"><span class="badge badge-blue text-xs">${t.department} · ${t.semester}</span>
+        <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="doDeleteTest(${t.id})">🗑 Delete</button>
+      </div>
+    </div>`,
+            )
+            .join("") ||
+          '<div class="text-muted text-sm">No tests yet. Create one!</div>';
+      }
+      async function doCreateTest() {
+        const title = document.getElementById("ct-title").value.trim();
+        if (!title) {
+          toast("Enter test title", "error");
+          return;
+        }
+        const btn = document.getElementById("ct-btn");
+        showLoader(btn, "Creating...");
+        const res = await createTest({
+          title,
+          subject: document.getElementById("ct-sub").value,
+          department: document.getElementById("ct-dept").value,
+          semester: document.getElementById("ct-sem").value,
+          duration: parseInt(document.getElementById("ct-dur").value) || 30,
+          total_marks:
+            parseInt(document.getElementById("ct-marks").value) || 20,
+          scheduled_at:
+            document.getElementById("ct-date").value ||
+            new Date().toISOString().split("T")[0],
+          questions: [],
+        });
+        hideLoader(btn);
+        if (res.success) {
+          closeModal("create-test-modal");
+          document.getElementById("ct-title").value = "";
+          loaded["tests"] = false;
+          loadTTests();
+          toast("Test created! 🧪");
+        } else toast("Error: " + res.message, "error");
+      }
+      async function doDeleteTest(id) {
+        if (!confirm("Delete this test and all its questions?")) return;
+        const res = await deleteTest(id);
+        if (res.success) {
+          loaded["tests"] = false;
+          loadTTests();
+          toast("Test deleted", "info");
+        } else toast("Error: " + res.message, "error");
+      }
+      async function doAddQuestion() {
+        const testId = parseInt(document.getElementById("q-test-sel").value);
+        const q = document.getElementById("q-txt").value.trim();
+        const a = document.getElementById("q-a").value.trim(),
+          b = document.getElementById("q-b").value.trim(),
+          c = document.getElementById("q-c").value.trim(),
+          d = document.getElementById("q-d").value.trim();
+        const ans = document.getElementById("q-ans").value,
+          marks = parseInt(document.getElementById("q-marks").value) || 2;
+        if (!testId || !q || !a || !b || !c || !d) {
+          toast("Fill all fields", "error");
+          return;
+        }
+        const btn = document.getElementById("add-q-btn");
+        showLoader(btn, "Adding...");
+        const res = await addQuestion({
+          test_id: testId,
+          question: q,
+          option_a: a,
+          option_b: b,
+          option_c: c,
+          option_d: d,
+          correct_ans: ans,
+          marks,
+        });
+        hideLoader(btn);
+        if (res.success) {
+          ["q-txt", "q-a", "q-b", "q-c", "q-d"].forEach(
+            (id) => (document.getElementById(id).value = ""),
+          );
+          loaded["tests"] = false;
+          loadTTests();
+          toast("Question added! ✅");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      // ══ CLASS ANALYTICS ══
+      async function loadClassAn() {
+        const data = await fetchClassAnalytics(user.department);
+        if (!data) {
+          toast("No analytics data", "warn");
+          return;
+        }
+        const subjs = data.subjects || [];
+        document.getElementById("ca-avg").textContent = data.class_avg
+          ? data.class_avg + "%"
+          : "—";
+        const dist = data.distribution || {};
+        const total = Object.values(dist).reduce(
+          (a, b) => a + (parseInt(b) || 0),
+          0,
+        );
+        const passRate =
+          total > 0
+            ? Math.round(
+                (((parseInt(dist.a_range) || 0) +
+                  (parseInt(dist.b_range) || 0) +
+                  (parseInt(dist.c_range) || 0)) /
+                  total) *
+                  100,
+              )
+            : 0;
+        document.getElementById("ca-pass").textContent = passRate + "%";
+        document.getElementById("ca-weak").textContent =
+          subjs.slice(-1)[0]?.subject?.split(" ")[0] || "—";
+        document.getElementById("ca-best").textContent =
+          subjs[0]?.subject?.split(" ")[0] || "—";
+
+        if (window._cad) window._cad.destroy();
+        window._cad = new Chart(
+          document.getElementById("ca-dist").getContext("2d"),
+          {
+            type: "bar",
+            data: {
+              labels: ["F(<60%)", "C(60-74%)", "B(75-89%)", "A(≥90%)"],
+              datasets: [
+                {
+                  data: [
+                    dist.f_range || 0,
+                    dist.c_range || 0,
+                    dist.b_range || 0,
+                    dist.a_range || 0,
+                  ],
+                  backgroundColor: ["#FF6B6B", "#FFC947", "#4A90E2", "#00D4AA"],
+                  borderRadius: 6,
+                },
+              ],
+            },
+            options: {
+              ...chartDefaults(),
+              scales: {
+                y: {
+                  grid: { color: "rgba(255,255,255,.05)" },
+                  ticks: { color: "#9BA3C4", font: { size: 10 } },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#9BA3C4", font: { size: 10 } },
+                },
+              },
+            },
+          },
+        );
+        if (subjs.length && window._cas) {
+          window._cas.destroy();
+        }
+        if (subjs.length) {
+          window._cas = new Chart(
+            document.getElementById("ca-sub").getContext("2d"),
+            {
+              type: "bar",
+              data: {
+                labels: subjs.map((s) => s.subject.split(" ")[0]),
+                datasets: [
+                  {
+                    data: subjs.map((s) => s.class_avg),
+                    backgroundColor: [
+                      "#00D4AA",
+                      "#4A90E2",
+                      "#FF6B6B",
+                      "#FFC947",
+                      "#7C5CBF",
+                    ],
+                    borderRadius: 8,
+                  },
+                ],
+              },
+              options: {
+                ...chartDefaults(),
+                indexAxis: "y",
+                scales: {
+                  x: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: "rgba(255,255,255,.05)" },
+                    ticks: {
+                      color: "#9BA3C4",
+                      font: { size: 10 },
+                      callback: (v) => v + "%",
+                    },
+                  },
+                  y: {
+                    grid: { display: false },
+                    ticks: { color: "#9BA3C4", font: { size: 10 } },
+                  },
+                },
+              },
+            },
+          );
+        }
+        document.getElementById("ca-lb").innerHTML =
+          (data.leaderboard || [])
+            .map(
+              (s, i) => `
+    <tr><td><span class="${i === 0 ? "rank gold" : i === 1 ? "rank silver" : i === 2 ? "rank bronze" : "rank"}">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1)}</span></td>
+    <td class="fw-700">${s.name}</td>
+    <td class="fw-700 text-teal">${s.avg_score}%</td>
+    <td class="text-muted">${s.tests_taken}</td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">No data yet.</td></tr>';
+      }
+
+      // ══ MESSAGES ══
+      let tActiveChatId = null;
+      async function loadTContacts() {
+        const contacts = await fetchContacts();
+        document.getElementById("t-contacts").innerHTML =
+          contacts
+            .map(
+              (c) => `
+    <div class="chat-contact ${tActiveChatId === c.id ? "active" : ""}" onclick="tOpenChat(${c.id},'${c.name}','${c.photo || ""}')">
+      <div class="c-av">${c.photo ? `<img src="${API.replace("/api", "")}/${c.photo}"/>` : "👤"}</div>
+      <div style="flex:1"><div class="c-name">${c.name}</div><div class="c-last">${c.last_msg || "No messages"}</div></div>
+      ${c.unread > 0 ? `<span style="background:var(--coral);color:#fff;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800">${c.unread}</span>` : ""}
+    </div>`,
+            )
+            .join("") ||
+          '<div class="text-muted text-sm" style="padding:16px">No student conversations yet.</div>';
+      }
+      async function tOpenChat(id, name, photo) {
+        tActiveChatId = id;
+        document.getElementById("t-chat-hdr").innerHTML = `
+    <div class="c-av" style="width:36px;height:36px;border-radius:50%;background:var(--navy3);display:flex;align-items:center;justify-content:center;border:2px solid var(--teal)">
+      ${photo ? `<img src="${API.replace("/api", "")}/${photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>` : "👤"}
+    </div>
+    <div><div class="fw-700" style="font-size:13px">${name}</div><div class="text-xs text-muted">Student</div></div>`;
+        const msgs = await fetchConversation(id);
+        const cm = document.getElementById("t-chat-msgs");
+        cm.innerHTML =
+          msgs
+            .map(
+              (m) => `
+    <div class="msg ${m.sender_id === user.id ? "sent" : "recv"}">
+      <div class="bubble">${m.message}</div>
+      <div class="time">${timeAgo(m.sent_at)}</div>
+    </div>`,
+            )
+            .join("") ||
+          '<div style="text-align:center;color:var(--text3);font-size:13px;margin-top:40px">No messages yet. Say hello! 👋</div>';
+        cm.scrollTop = cm.scrollHeight;
+        loadTContacts();
+      }
+      async function tSendMsg() {
+        if (!tActiveChatId) {
+          toast("Select a student first", "error");
+          return;
+        }
+        const inp = document.getElementById("t-msg-in");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const res = await sendMessage(tActiveChatId, txt);
+        if (res.success) {
+          inp.value = "";
+          tOpenChat(tActiveChatId, "", "");
+        } else toast("Send failed: " + res.message, "error");
+      }
+
+      // ══ PROFILE ══
+      async function loadTProfileStats() {
+        const [students, mats, tests] = await Promise.all([
+          fetchStudents({ department: user.department }),
+          fetchMaterials({ department: user.department }),
+          fetchTests({ department: user.department }),
+        ]);
+        const weak = students.filter((s) => parseFloat(s.avg_score || 0) < 60);
+        document.getElementById("tps-stu").textContent = students.length;
+        document.getElementById("tps-mats").textContent = mats.length;
+        document.getElementById("tps-tests").textContent = tests.length;
+        document.getElementById("tps-weak").textContent = weak.length;
+      }
+      async function tSaveProfile() {
+        const fd = new FormData();
+        fd.append("name", document.getElementById("tp-name").value);
+        fd.append("department", document.getElementById("tp-dept").value);
+        const pass = document.getElementById("tp-pass").value;
+        if (pass) fd.append("new_password", pass);
+        const f = document.getElementById("tp-photo-in").files[0];
+        if (f) fd.append("photo", f);
+        const res = await updateProfile(fd);
+        if (res.success) {
+          saveUser(res.data);
+          renderSidebarUser(res.data);
+          document.getElementById("tp-name-disp").textContent = res.data.name;
+          toast("Profile saved! ✅");
+        } else toast("Error: " + res.message, "error");
+      }
+
+      pageLoad("dashboard");
+    </script>
+  </body>
+</html>

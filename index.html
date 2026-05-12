@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>SMART EXAM ANALYZER — Login</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.15;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .orb-1 {
+        width: 500px;
+        height: 500px;
+        background: var(--teal);
+        top: -120px;
+        left: -100px;
+      }
+      .orb-2 {
+        width: 400px;
+        height: 400px;
+        background: var(--purple);
+        bottom: -80px;
+        right: -80px;
+      }
+      .orb-3 {
+        width: 260px;
+        height: 260px;
+        background: var(--amber);
+        top: 50%;
+        left: 55%;
+        transform: translate(-50%, -50%);
+      }
+      .login-wrap {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-xl);
+        overflow: hidden;
+        width: 920px;
+        max-width: 96vw;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+        animation: fadeUp 0.5s ease;
+      }
+      .login-hero {
+        width: 42%;
+        padding: 48px 40px;
+        background: linear-gradient(
+          160deg,
+          rgba(0, 212, 170, 0.1),
+          rgba(124, 92, 191, 0.1)
+        );
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .lh-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .lh-icon {
+        width: 46px;
+        height: 46px;
+        background: linear-gradient(135deg, var(--teal), var(--purple));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+      }
+      .lh-name {
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: 17px;
+      }
+      .lh-sub {
+        font-size: 11px;
+        color: var(--text3);
+      }
+      .lh-body h1 {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.15;
+        margin-bottom: 14px;
+        margin-top: 36px;
+      }
+      .lh-body h1 span {
+        color: var(--teal);
+      }
+      .lh-body p {
+        font-size: 13px;
+        color: var(--text2);
+        line-height: 1.7;
+      }
+      .features {
+        margin-top: 26px;
+      }
+      .feat {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        font-size: 13px;
+        color: var(--text2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .feat:last-child {
+        border: none;
+      }
+      .feat-ic {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: rgba(0, 212, 170, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .form-wrap {
+        flex: 1;
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+      }
+      .form-wrap h2 {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+      .form-sub {
+        font-size: 13px;
+        color: var(--text2);
+        margin-bottom: 24px;
+      }
+      .role-toggle {
+        display: flex;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: var(--r-md);
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 22px;
+      }
+      .role-btn {
+        flex: 1;
+        padding: 10px;
+        border-radius: var(--r-sm);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text2);
+        transition: all 0.25s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .role-btn.active {
+        background: var(--teal);
+        color: var(--navy);
+      }
+      .photo-upload {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1.5px dashed rgba(0, 212, 170, 0.3);
+        border-radius: var(--r-md);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .photo-upload:hover {
+        background: rgba(0, 212, 170, 0.05);
+        border-color: rgba(0, 212, 170, 0.5);
+      }
+      .photo-upload img {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--teal);
+        background: var(--navy3);
+      }
+      .login-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--teal), var(--teal2));
+        border: none;
+        border-radius: var(--r-md);
+        color: var(--navy);
+        font-family: var(--font-head);
+        font-size: 15px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 6px;
+      }
+      .login-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(0, 212, 170, 0.35);
+      }
+      .login-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .login-toggle {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--text2);
+      }
+      .login-toggle a {
+        color: var(--teal);
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .err-msg {
+        background: rgba(255, 107, 107, 0.1);
+        border: 1px solid rgba(255, 107, 107, 0.3);
+        color: var(--coral);
+        padding: 10px 14px;
+        border-radius: var(--r-md);
+        font-size: 13px;
+        margin-bottom: 14px;
+        display: none;
+      }
+      .demo-box {
+        background: rgba(74, 144, 226, 0.08);
+        border: 1px solid rgba(74, 144, 226, 0.2);
+        border-radius: var(--r-md);
+        padding: 12px 14px;
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--blue);
+        line-height: 1.9;
+      }
+      .demo-box strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 13px;
+      }
+      .admin-link {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .admin-link a {
+        color: var(--text3);
+      }
+      .admin-link a:hover {
+        color: var(--amber);
+      }
+      @media (max-width: 700px) {
+        .login-hero {
+          display: none;
+        }
+        .form-wrap {
+          padding: 32px 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="login-wrap wrapper">
+      <!-- HERO LEFT -->
+      <div class="login-hero">
+        <div class="lh-logo">
+          <div class="lh-icon">🎓</div>
+          <div>
+            <div class="lh-name">SMART EXAM ANALYZER</div>
+            <div class="lh-sub">Exam Analysis System</div>
+          </div>
+        </div>
+        <div class="lh-body">
+          <h1>Learn Smarter,<br /><span>Score Higher.</span></h1>
+          <p>
+            A complete academic platform for students and teachers to
+            collaborate, assess, and grow.
+          </p>
+          <div class="features">
+            <div class="feat">
+              <div class="feat-ic">📚</div>
+              Notes, PDFs, Videos &amp; PYQs
+            </div>
+            <div class="feat">
+              <div class="feat-ic">📝</div>
+              Bi-weekly Online Tests
+            </div>
+            <div class="feat">
+              <div class="feat-ic">📊</div>
+              AI Performance Analytics
+            </div>
+            <div class="feat">
+              <div class="feat-ic">💬</div>
+              Student–Teacher Messaging
+            </div>
+            <div class="feat">
+              <div class="feat-ic">🏆</div>
+              Leaderboard &amp; Rankings
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 11px; color: var(--text3)">
+          © 2026 SMART EXAM ANALYZER · College Project
+        </div>
+      </div>
+
+      <!-- FORM RIGHT -->
+      <div class="form-wrap">
+        <h2 id="form-title">Welcome Back!</h2>
+        <p class="form-sub" id="form-sub">
+          Sign in to continue to your dashboard.
+        </p>
+
+        <div class="role-toggle" id="role-row">
+          <button
+            class="role-btn active"
+            id="btn-student"
+            onclick="setRole('student')"
+          >
+            🎓 Student
+          </button>
+          <button
+            class="role-btn"
+            id="btn-teacher"
+            onclick="setRole('teacher')"
+          >
+            👨‍🏫 Teacher
+          </button>
+        </div>
+
+        <div id="err-msg" class="err-msg"></div>
+
+        <form
+          id="auth-form"
+          onsubmit="handleSubmit(event)"
+          enctype="multipart/form-data"
+        >
+          <!-- Photo — register only -->
+          <div id="photo-sec" class="d-none">
+            <div
+              class="photo-upload"
+              onclick="document.getElementById('photo-in').click()"
+            >
+              <img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=default"
+                id="photo-prev"
+                alt=""
+              />
+              <div>
+                <div style="font-size: 13px; font-weight: 700">
+                  📸 Upload Profile Photo
+                </div>
+                <div
+                  style="font-size: 11px; color: var(--text3); margin-top: 2px"
+                >
+                  Click to choose · JPG, PNG
+                </div>
+              </div>
+            </div>
+            <input
+              type="file"
+              id="photo-in"
+              name="photo"
+              accept="image/*"
+              class="d-none"
+            />
+          </div>
+
+          <!-- Name — register only -->
+          <div class="form-group d-none" id="name-grp">
+            <label>Full Name</label>
+            <div class="input-group">
+              <span class="i-icon">👤</span>
+              <input
+                type="text"
+                id="reg-name"
+                name="name"
+                class="form-control"
+                placeholder="e.g. Rahul Sharma"
+              />
+            </div>
+          </div>
+
+          <!-- Dept + Sem — student register only -->
+          <div class="d-none" id="dept-grp">
+            <div
+              style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
+            >
+              <div class="form-group">
+                <label>Department</label>
+                <select class="form-control" id="reg-dept" name="department">
+                  <option value="">Select</option>
+                  <option>CSE</option>
+                  <option>AI/ML</option>
+                  <option>IT</option>
+                  <option>DS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Semester</label>
+                <select class="form-control" id="reg-sem" name="semester">
+                  <option value="">Select</option>
+                  <option>Semester 1</option>
+                  <option>Semester 2</option>
+                  <option>Semester 3</option>
+                  <option>Semester 4</option>
+                  <option>Semester 5</option>
+                  <option>Semester 6</option>
+                  <option>Semester 7</option>
+                  <option>Semester 8</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-group">
+              <span class="i-icon">📧</span>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                class="form-control"
+                placeholder="yourname@college.edu"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-group">
+              <span class="i-icon">🔐</span>
+              <input
+                type="password"
+                id="login-pass"
+                name="password"
+                class="form-control"
+                placeholder="Min 6 characters"
+                required
+              />
+            </div>
+          </div>
+
+          <div id="forgot-row" style="text-align: right; margin: -10px 0 16px">
+            <a href="#" style="font-size: 12px; color: var(--text3)"
+              >Forgot password?</a
+            >
+          </div>
+
+          <input type="hidden" id="role-field" name="role" value="student" />
+          <button type="submit" class="login-btn" id="submit-btn">
+            Sign In →
+          </button>
+        </form>
+
+        <div class="login-toggle">
+          <span id="toggle-text">Don't have an account?</span>
+          <a id="toggle-link" onclick="toggleMode()"> Register here</a>
+        </div>
+        <div class="admin-link">
+          <a href="pages/admin.html">🛡️ Admin Login</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      let mode = "login",
+        role = "student";
+
+      function setRole(r) {
+        role = r;
+        document.getElementById("role-field").value = r;
+        ["student", "teacher"].forEach((x) =>
+          document
+            .getElementById("btn-" + x)
+            .classList.toggle("active", x === r),
+        );
+        document
+          .getElementById("dept-grp")
+          .classList.toggle(
+            "d-none",
+            !(mode === "register" && r === "student"),
+          );
+        document.getElementById("photo-prev").src =
+          "https://api.dicebear.com/7.x/avataaars/svg?seed=" + r;
+      }
+
+      function toggleMode() {
+        mode = mode === "login" ? "register" : "login";
+        const r = mode === "register";
+        document.getElementById("form-title").textContent = r
+          ? "Create Account"
+          : "Welcome Back!";
+        document.getElementById("form-sub").textContent = r
+          ? "Fill in your details to register."
+          : "Sign in to continue to your dashboard.";
+        document.getElementById("submit-btn").textContent = r
+          ? "Create Account →"
+          : "Sign In →";
+        document.getElementById("toggle-text").textContent = r
+          ? "Already registered?"
+          : "Don't have an account?";
+        document.getElementById("toggle-link").textContent = r
+          ? " Sign In"
+          : " Register here";
+        document.getElementById("photo-sec").classList.toggle("d-none", !r);
+        document.getElementById("name-grp").classList.toggle("d-none", !r);
+        document.getElementById("forgot-row").classList.toggle("d-none", r);
+        document
+          .getElementById("dept-grp")
+          .classList.toggle("d-none", !(r && role === "student"));
+        showErr("");
+      }
+
+      function showErr(msg) {
+        const el = document.getElementById("err-msg");
+        el.textContent = msg;
+        el.style.display = msg ? "block" : "none";
+      }
+
+      // Preview photo
+      document.getElementById("photo-in").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = (ev) =>
+          (document.getElementById("photo-prev").src = ev.target.result);
+        rd.readAsDataURL(f);
+      });
+
+      async function handleSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById("submit-btn");
+        showErr("");
+        showLoader(btn, "Please wait...");
+
+        if (mode === "login") {
+          const email = document.getElementById("login-email").value.trim();
+          const pass = document.getElementById("login-pass").value;
+          const res = await loginUser(email, pass);
+
+          if (!res.success) {
+            showErr("❌ " + res.message);
+            hideLoader(btn);
+            return;
+          }
+
+          saveUser(res.data);
+          toast("Login successful! Redirecting...", "success");
+          setTimeout(() => {
+            if (res.data.role === "student")
+              window.location.href = "pages/student-dashboard.html";
+            else if (res.data.role === "teacher")
+              window.location.href = "pages/teacher-dashboard.html";
+            else window.location.href = "pages/admin.html";
+          }, 600);
+        } else {
+          // Register — send as FormData for photo support
+          const fd = new FormData(document.getElementById("auth-form"));
+          const name = document.getElementById("reg-name").value.trim();
+          const dept = document.getElementById("reg-dept")?.value || "";
+          const sem = document.getElementById("reg-sem")?.value || "";
+
+          if (!name) {
+            showErr("❌ Please enter your full name.");
+            hideLoader(btn);
+            return;
+          }
+          if (role === "student" && (!dept || !sem)) {
+            showErr("❌ Please select department and semester.");
+            hideLoader(btn);
+            return;
+          }
+
+          const res = await registerUser(fd);
+          if (!res.success) {
+            showErr("❌ " + res.message);
+            hideLoader(btn);
+            return;
+          }
+
+          saveUser(res.data);
+          toast("Account created! Welcome 🎉", "success");
+          setTimeout(() => {
+            if (res.data.role === "student")
+              window.location.href = "pages/student-dashboard.html";
+            else window.location.href = "pages/teacher-dashboard.html";
+          }, 600);
+        }
+      }
+    </script>
+  </body>
+</html>

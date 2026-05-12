@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Student Dashboard — SMART EXAM ANALYZER</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="../js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-layout wrapper">
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="l-icon">🎓</div>
+          <div>
+            <div class="l-name">SMART EXAM ANALYZER</div>
+            <div class="l-sub">Student Portal</div>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <button
+            class="nav-item active"
+            data-page="dashboard"
+            onclick="navTo('dashboard')"
+          >
+            <span class="n-icon">🏠</span>Dashboard
+          </button>
+          <button
+            class="nav-item"
+            data-page="materials"
+            onclick="navTo('materials')"
+          >
+            <span class="n-icon">📚</span>Study Materials
+          </button>
+          <button class="nav-item" data-page="tests" onclick="navTo('tests')">
+            <span class="n-icon">📝</span>Online Tests
+          </button>
+          <button
+            class="nav-item"
+            data-page="analytics"
+            onclick="navTo('analytics')"
+          >
+            <span class="n-icon">📊</span>My Analytics
+          </button>
+          <button
+            class="nav-item"
+            data-page="leaderboard"
+            onclick="navTo('leaderboard')"
+          >
+            <span class="n-icon">🏆</span>Leaderboard
+          </button>
+          <button
+            class="nav-item"
+            data-page="messages"
+            onclick="navTo('messages')"
+          >
+            <span class="n-icon">💬</span>Messages<span
+              class="n-badge"
+              id="msg-badge"
+              style="display: none"
+              >!</span
+            >
+          </button>
+        </div>
+        <div class="nav-section" style="margin-top: 8px">
+          <div class="nav-label">Account</div>
+          <button
+            class="nav-item"
+            data-page="profile"
+            onclick="navTo('profile')"
+          >
+            <span class="n-icon">👤</span>My Profile
+          </button>
+          <button class="nav-item" onclick="logout()">
+            <span class="n-icon">🚪</span>Logout
+          </button>
+        </div>
+        <div class="sidebar-user" id="sidebar-user"></div>
+      </aside>
+
+      <!-- ═══ MAIN ═══ -->
+      <main class="main-content">
+        <!-- ══ DASHBOARD ══ -->
+        <section class="page-section" id="page-dashboard">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title" id="greeting">Dashboard</div>
+              <div class="topbar-sub" id="dash-date"></div>
+            </div>
+            <span class="badge badge-teal" id="dept-badge">—</span>
+          </div>
+          <div class="grid-4 mb-24">
+            <div class="stat-card fade-in-1">
+              <div class="s-icon" style="background: rgba(0, 212, 170, 0.12)">
+                📊
+              </div>
+              <div class="s-val text-teal" id="s-avg">—</div>
+              <div class="s-lbl">Overall Average</div>
+            </div>
+            <div class="stat-card fade-in-2">
+              <div class="s-icon" style="background: rgba(255, 201, 71, 0.12)">
+                📝
+              </div>
+              <div class="s-val text-amber" id="s-tests">—</div>
+              <div class="s-lbl">Tests Completed</div>
+            </div>
+            <div class="stat-card fade-in-3">
+              <div class="s-icon" style="background: rgba(74, 144, 226, 0.12)">
+                📚
+              </div>
+              <div class="s-val text-blue" id="s-mats">—</div>
+              <div class="s-lbl">Materials</div>
+            </div>
+            <div class="stat-card fade-in-4">
+              <div class="s-icon" style="background: rgba(124, 92, 191, 0.12)">
+                🏆
+              </div>
+              <div class="s-val" style="color: var(--purple)" id="s-rank">
+                #—
+              </div>
+              <div class="s-lbl">Class Rank</div>
+            </div>
+          </div>
+          <div class="grid-2 mb-20">
+            <div class="card">
+              <div class="flex-between mb-16">
+                <div class="fw-700 font-head" style="font-size: 15px">
+                  Subject Performance
+                </div>
+              </div>
+              <div style="position: relative; height: 220px">
+                <canvas id="dash-chart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="flex-between mb-16">
+                <div class="fw-700 font-head" style="font-size: 15px">
+                  ⏳ Upcoming Tests
+                </div>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  onclick="navTo('tests')"
+                >
+                  View All
+                </button>
+              </div>
+              <div id="upcoming-list">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="flex-between mb-16">
+                <div class="fw-700 font-head" style="font-size: 15px">
+                  📚 Recent Materials
+                </div>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  onclick="navTo('materials')"
+                >
+                  Browse
+                </button>
+              </div>
+              <div id="recent-mats">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                🤖 AI Suggestions
+              </div>
+              <div id="ai-tips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ MATERIALS ══ -->
+        <section class="page-section d-none" id="page-materials">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">📚 Study Materials</div>
+              <div class="topbar-sub">Notes, Videos &amp; PYQs</div>
+            </div>
+          </div>
+          <div class="card mb-20" style="padding: 16px 20px">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap">
+              <select
+                class="form-control"
+                id="f-type"
+                style="width: 160px"
+                onchange="loadMaterials()"
+              >
+                <option value="">All Types</option>
+                <option value="pdf">📄 PDFs</option>
+                <option value="video">🎥 Videos</option>
+                <option value="pyq">📋 PYQs</option>
+              </select>
+              <select
+                class="form-control"
+                id="f-dept"
+                style="width: 150px"
+                onchange="loadMaterials()"
+              >
+                <option value="">All Depts</option>
+                <option>CSE</option>
+                <option>AI/ML</option>
+                <option>IT</option>
+                <option>DS</option>
+              </select>
+              <select
+                class="form-control"
+                id="f-sem"
+                style="width: 160px"
+                onchange="loadMaterials()"
+              >
+                <option value="">All Semesters</option>
+                <option>Semester 1</option>
+                <option>Semester 2</option>
+                <option>Semester 3</option>
+                <option>Semester 4</option>
+                <option>Semester 5</option>
+                <option>Semester 6</option>
+                <option>Semester 7</option>
+                <option>Semester 8</option>
+              </select>
+              <input
+                type="text"
+                class="form-control"
+                id="f-search"
+                style="flex: 1; min-width: 180px"
+                placeholder="🔍 Search..."
+                oninput="loadMaterials()"
+              />
+            </div>
+          </div>
+          <div class="grid-2" id="mats-grid">
+            <div
+              class="text-muted text-sm"
+              style="grid-column: 1/-1; text-align: center; padding: 40px"
+            >
+              Loading...
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ TESTS ══ -->
+        <section class="page-section d-none" id="page-tests">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">📝 Online Tests</div>
+              <div class="topbar-sub">Assessments &amp; Mock Exams</div>
+            </div>
+          </div>
+          <div class="tabs">
+            <button
+              class="tab-btn active"
+              onclick="setTestTab('upcoming', this)"
+            >
+              ⏳ Upcoming
+            </button>
+            <button class="tab-btn" onclick="setTestTab('completed', this)">
+              ✅ Completed
+            </button>
+          </div>
+          <div class="grid-2" id="tests-grid"></div>
+          <!-- Quiz UI -->
+          <div id="quiz-ui" class="d-none">
+            <div class="quiz-card">
+              <div class="flex-between mb-20">
+                <div>
+                  <div
+                    class="fw-800 font-head"
+                    style="font-size: 20px"
+                    id="q-title"
+                  >
+                    —
+                  </div>
+                  <div class="text-muted text-sm mt-8" id="q-meta">—</div>
+                </div>
+                <div style="text-align: right">
+                  <div
+                    class="fw-800 font-head text-teal"
+                    style="font-size: 28px"
+                    id="q-timer"
+                  >
+                    —
+                  </div>
+                  <div class="text-xs text-muted">Time Left</div>
+                </div>
+              </div>
+              <div class="progress-wrap mb-20" style="height: 4px">
+                <div class="progress-bar" id="q-prog" style="width: 0%"></div>
+              </div>
+              <div class="text-xs text-muted mb-8" id="q-num">Q 1 of —</div>
+              <div
+                class="fw-700 font-head mb-20"
+                style="font-size: 16px; line-height: 1.6"
+                id="q-text"
+              >
+                —
+              </div>
+              <div id="q-opts"></div>
+              <div class="flex-between mt-24">
+                <button
+                  class="btn btn-ghost"
+                  id="prev-btn"
+                  onclick="quizNav(-1)"
+                >
+                  ← Previous
+                </button>
+                <button
+                  class="btn btn-primary"
+                  id="next-btn"
+                  onclick="quizNav(1)"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ ANALYTICS ══ -->
+        <section class="page-section d-none" id="page-analytics">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">📊 My Analytics</div>
+              <div class="topbar-sub">Detailed performance breakdown</div>
+            </div>
+          </div>
+          <div class="grid-4 mb-24">
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(0, 212, 170, 0.12)">
+                📈
+              </div>
+              <div class="s-val text-teal" id="an-avg">—</div>
+              <div class="s-lbl">Overall Average</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(255, 201, 71, 0.12)">
+                🎯
+              </div>
+              <div class="s-val text-amber" id="an-tests">—</div>
+              <div class="s-lbl">Tests Taken</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(255, 107, 107, 0.12)">
+                📉
+              </div>
+              <div class="s-val text-coral" id="an-weak">—</div>
+              <div class="s-lbl">Weakest Subject</div>
+            </div>
+            <div class="stat-card">
+              <div class="s-icon" style="background: rgba(46, 204, 113, 0.12)">
+                ⭐
+              </div>
+              <div class="s-val" style="color: #2ecc71" id="an-best">—</div>
+              <div class="s-lbl">Best Subject</div>
+            </div>
+          </div>
+          <div class="grid-2 mb-20">
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Subject-wise Scores
+              </div>
+              <div style="position: relative; height: 240px">
+                <canvas id="subj-bar"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Score Trend
+              </div>
+              <div style="position: relative; height: 240px">
+                <canvas id="trend-line"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Radar Overview
+              </div>
+              <div style="position: relative; height: 240px">
+                <canvas id="radar-ch"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Attendance
+              </div>
+              <div id="att-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ LEADERBOARD ══ -->
+        <section class="page-section d-none" id="page-leaderboard">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">🏆 Leaderboard</div>
+              <div class="topbar-sub">Class ranking</div>
+            </div>
+            <span class="badge badge-amber">Live</span>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="fw-700 font-head mb-20" style="font-size: 15px">
+                Rankings
+              </div>
+              <div id="lb-list">
+                <div class="text-muted text-sm">Loading...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-16" style="font-size: 15px">
+                Top Students
+              </div>
+              <div style="position: relative; height: 300px">
+                <canvas id="lb-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ MESSAGES ══ -->
+        <section class="page-section d-none" id="page-messages">
+          <div class="topbar">
+            <div>
+              <div class="topbar-title">💬 Messages</div>
+              <div class="topbar-sub">Chat with teachers</div>
+            </div>
+          </div>
+          <div class="chat-wrap">
+            <div class="chat-list">
+              <div class="chat-list-header">Conversations</div>
+              <div id="chat-contacts">
+                <div class="text-muted text-sm" style="padding: 16px">
+                  Loading...
+                </div>
+              </div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-header" id="chat-hdr">
+                <div style="font-size: 24px">💬</div>
+                <div class="fw-700 text-sm">Select a conversation</div>
+              </div>
+              <div class="chat-messages" id="chat-msgs">
+                <div
+                  style="
+                    text-align: center;
+                    color: var(--text3);
+                    font-size: 13px;
+                    margin-top: 60px;
+                  "
+                >
+                  Select a contact to start chatting
+                </div>
+              </div>
+              <div class="chat-input">
+                <input
+                  type="text"
+                  id="msg-input"
+                  placeholder="Type a message..."
+                  onkeydown="if (event.key === 'Enter') doSendMsg();"
+                />
+                <button class="btn btn-primary btn-sm" onclick="doSendMsg()">
+                  Send ✈️
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ PROFILE ══ -->
+        <section class="page-section d-none" id="page-profile">
+          <div class="topbar">
+            <div class="topbar-title">👤 My Profile</div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="text-align: center; padding: 20px 0 28px">
+                <div
+                  style="
+                    position: relative;
+                    display: inline-block;
+                    cursor: pointer;
+                  "
+                  onclick="document.getElementById('p-photo-in').click()"
+                >
+                  <img
+                    id="p-photo"
+                    style="
+                      width: 100px;
+                      height: 100px;
+                      border-radius: 50%;
+                      border: 3px solid var(--teal);
+                      object-fit: cover;
+                    "
+                    src="https://api.dicebear.com/7.x/avataaars/svg?seed=student"
+                    alt=""
+                  />
+                  <div
+                    style="
+                      position: absolute;
+                      bottom: 4px;
+                      right: 4px;
+                      width: 28px;
+                      height: 28px;
+                      border-radius: 50%;
+                      background: var(--teal);
+                      color: var(--navy);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 13px;
+                      border: 2px solid var(--navy2);
+                    "
+                  >
+                    ✏️
+                  </div>
+                </div>
+                <input
+                  type="file"
+                  id="p-photo-in"
+                  accept="image/*"
+                  class="d-none"
+                />
+                <div
+                  class="fw-800 font-head mt-12"
+                  style="font-size: 20px"
+                  id="p-name-disp"
+                >
+                  —
+                </div>
+                <div class="text-muted text-sm mt-8" id="p-role-disp">—</div>
+                <span class="badge badge-teal mt-12">Active Student</span>
+              </div>
+              <div class="divider"></div>
+              <form id="profile-form">
+                <div class="form-group">
+                  <label>Full Name</label
+                  ><input class="form-control" id="p-name" name="name" />
+                </div>
+                <div class="form-group">
+                  <label>Email</label
+                  ><input
+                    class="form-control"
+                    id="p-email"
+                    type="email"
+                    readonly
+                    style="opacity: 0.6"
+                  />
+                </div>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                  "
+                >
+                  <div class="form-group">
+                    <label>Department</label>
+                    <select class="form-control" id="p-dept" name="department">
+                      <option>CSE</option>
+                      <option>AI/ML</option>
+                      <option>IT</option>
+                      <option>DS</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Semester</label>
+                    <select class="form-control" id="p-sem" name="semester">
+                      <option>Semester 1</option>
+                      <option>Semester 2</option>
+                      <option>Semester 3</option>
+                      <option>Semester 4</option>
+                      <option>Semester 5</option>
+                      <option>Semester 6</option>
+                      <option>Semester 7</option>
+                      <option>Semester 8</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label
+                    >New Password
+                    <span style="color: var(--text3)"
+                      >(leave blank to keep same)</span
+                    ></label
+                  >
+                  <input
+                    class="form-control"
+                    id="p-pass"
+                    name="new_password"
+                    type="password"
+                    placeholder="New password"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-full"
+                  onclick="saveProfile()"
+                >
+                  💾 Save Changes
+                </button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="fw-700 font-head mb-20" style="font-size: 15px">
+                Academic Summary
+              </div>
+              <div class="grid-2 mb-20">
+                <div class="stat-card">
+                  <div class="s-val text-teal" id="ps-avg">—</div>
+                  <div class="s-lbl">Avg Score</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-amber" id="ps-rank">#—</div>
+                  <div class="s-lbl">Class Rank</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val text-blue" id="ps-tests">0</div>
+                  <div class="s-lbl">Tests Done</div>
+                </div>
+                <div class="stat-card">
+                  <div class="s-val" style="color: var(--purple)" id="ps-best">
+                    —
+                  </div>
+                  <div class="s-lbl">Best Score</div>
+                </div>
+              </div>
+              <div class="alert alert-info">
+                💡 Keep studying consistently to improve your rank!
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // ── Init ──
+      const user = requireAuth("student");
+      if (!user) throw "";
+      renderSidebarUser(user);
+
+      const h = new Date().getHours();
+      document.getElementById("greeting").textContent =
+        (h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening") +
+        ", " +
+        user.name +
+        "! 👋";
+      document.getElementById("dash-date").textContent =
+        new Date().toLocaleDateString("en-IN", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      document.getElementById("dept-badge").textContent =
+        (user.department || "CSE") + " · " + (user.semester || "");
+
+      // Profile page init
+      document.getElementById("p-photo").src = user.photo
+        ? API.replace("/api", "") + "/" + user.photo
+        : "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.name;
+      document.getElementById("p-name-disp").textContent = user.name;
+      document.getElementById("p-role-disp").textContent =
+        (user.department || "") + " · " + (user.semester || "");
+      document.getElementById("p-name").value = user.name;
+      document.getElementById("p-email").value = user.email;
+      setPhotoPreview("p-photo-in", "p-photo");
+
+      // Track which pages loaded
+      const loaded = {};
+      function navTo(page) {
+        showPage(page);
+        if (!loaded[page]) {
+          loaded[page] = true;
+          pageLoad(page);
+        }
+      }
+
+      async function pageLoad(page) {
+        if (page === "dashboard") loadDashboard();
+        if (page === "materials") loadMaterials();
+        if (page === "tests") loadTests("upcoming");
+        if (page === "analytics") loadAnalytics();
+        if (page === "leaderboard") loadLeaderboard();
+        if (page === "messages") loadContacts();
+        if (page === "profile") loadProfileStats();
+      }
+
+      // ══ DASHBOARD ══
+      async function loadDashboard() {
+        const [analytics, mats, tests] = await Promise.all([
+          fetchMyAnalytics(),
+          fetchMaterials({
+            department: user.department,
+            semester: user.semester,
+          }),
+          fetchTests({ department: user.department, semester: user.semester }),
+        ]);
+
+        if (analytics) {
+          document.getElementById("s-avg").textContent = analytics.overall
+            ?.avg_score
+            ? analytics.overall.avg_score + "%"
+            : "—";
+          document.getElementById("s-tests").textContent =
+            analytics.overall?.total_tests || 0;
+          document.getElementById("s-rank").textContent =
+            "#" + (analytics.rank || "—");
+          document.getElementById("ps-avg").textContent = analytics.overall
+            ?.avg_score
+            ? analytics.overall.avg_score + "%"
+            : "—";
+          document.getElementById("ps-rank").textContent =
+            "#" + (analytics.rank || "—");
+          document.getElementById("ps-tests").textContent =
+            analytics.overall?.total_tests || 0;
+          document.getElementById("ps-best").textContent = analytics.overall
+            ?.best
+            ? analytics.overall.best + "%"
+            : "—";
+
+          // AI Tips
+          const tips = document.getElementById("ai-tips");
+          const weak = analytics.by_subject?.find((s) => s.avg_pct < 60);
+          const best = analytics.by_subject?.[0];
+          tips.innerHTML = `
+      ${weak ? `<div class="alert alert-warning">⚠️ <strong>Weak Area:</strong> ${weak.subject} (${weak.avg_pct}%)</div>` : ""}
+      ${best ? `<div class="alert alert-success">🌟 <strong>Strength:</strong> ${best.subject} (${best.avg_pct}%)</div>` : ""}
+      <div class="alert alert-info">📖 Keep studying consistently to stay on track.</div>
+      <div class="alert alert-info">🎯 Mock exam preparation — maintain current pace.</div>`;
+
+          // Subject chart
+          if (analytics.by_subject?.length) {
+            if (window._dc) window._dc.destroy();
+            window._dc = new Chart(
+              document.getElementById("dash-chart").getContext("2d"),
+              {
+                type: "bar",
+                data: {
+                  labels: analytics.by_subject.map(
+                    (s) => s.subject.split(" ")[0],
+                  ),
+                  datasets: [
+                    {
+                      data: analytics.by_subject.map((s) => s.avg_pct),
+                      backgroundColor: [
+                        "rgba(0,212,170,.7)",
+                        "rgba(74,144,226,.7)",
+                        "rgba(255,107,107,.7)",
+                        "rgba(255,201,71,.7)",
+                        "rgba(124,92,191,.7)",
+                      ],
+                      borderRadius: 6,
+                    },
+                  ],
+                },
+                options: {
+                  ...chartDefaults(),
+                  scales: {
+                    x: {
+                      grid: { display: false },
+                      ticks: { color: "#9BA3C4", font: { size: 10 } },
+                    },
+                    y: {
+                      min: 0,
+                      max: 100,
+                      grid: { color: "rgba(255,255,255,.05)" },
+                      ticks: {
+                        color: "#9BA3C4",
+                        font: { size: 10 },
+                        callback: (v) => v + "%",
+                      },
+                    },
+                  },
+                },
+              },
+            );
+          } else {
+            document.getElementById("dash-chart").parentElement.innerHTML =
+              '<div class="text-muted text-sm" style="text-align:center;padding-top:80px">Complete tests to see chart</div>';
+          }
+        }
+
+        document.getElementById("s-mats").textContent = mats.length;
+
+        // Upcoming tests
+        const upcoming = tests.filter((t) => !t.my_score);
+        const ul = document.getElementById("upcoming-list");
+        ul.innerHTML = upcoming.length
+          ? upcoming
+              .map(
+                (t) => `
+    <div class="flex-between mb-12" style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div class="fw-700 text-sm">${t.title}</div><div class="text-xs text-muted mt-8">${t.duration} min · ${t.total_marks} marks</div></div>
+      <button class="btn btn-amber btn-sm" onclick="startQuiz(${t.id})">Start</button>
+    </div>`,
+              )
+              .join("")
+          : '<div class="text-muted text-sm">No upcoming tests 🎉</div>';
+
+        // Recent materials
+        const rm = document.getElementById("recent-mats");
+        const icons = { pdf: "📄", video: "🎥", pyq: "📋" };
+        rm.innerHTML =
+          mats
+            .slice(0, 4)
+            .map(
+              (m) => `
+    <div class="material-card mb-12 card-sm">
+      <div class="m-icon" style="background:rgba(74,144,226,.12)">${icons[m.type]}</div>
+      <div><div class="m-title">${m.title}</div><div class="m-meta">${m.subject} · ${m.file_size}</div></div>
+    </div>`,
+            )
+            .join("") ||
+          '<div class="text-muted text-sm">No materials yet.</div>';
+      }
+
+      // ══ MATERIALS ══
+      async function loadMaterials() {
+        const filters = {
+          type: document.getElementById("f-type").value,
+          department: document.getElementById("f-dept").value,
+          semester: document.getElementById("f-sem").value,
+          search: document.getElementById("f-search").value,
+        };
+        Object.keys(filters).forEach((k) => !filters[k] && delete filters[k]);
+        const mats = await fetchMaterials(filters);
+        const icons = { pdf: "📄", video: "🎥", pyq: "📋" };
+        const bg = {
+          pdf: "rgba(74,144,226,.12)",
+          video: "rgba(255,107,107,.12)",
+          pyq: "rgba(255,201,71,.12)",
+        };
+        const bdg = {
+          pdf: "badge-blue",
+          video: "badge-coral",
+          pyq: "badge-amber",
+        };
+        document.getElementById("mats-grid").innerHTML = mats.length
+          ? mats
+              .map(
+                (m) => `
+    <div class="material-card">
+      <div class="m-icon" style="background:${bg[m.type]}">${icons[m.type]}</div>
+      <div style="flex:1"><div class="m-title">${m.title}</div><div class="m-meta">${m.subject} · ${m.file_size || "—"}</div>
+        <div class="flex gap-8 mt-8"><span class="badge ${bdg[m.type]}">${m.type.toUpperCase()}</span><span class="text-xs text-muted">${m.uploader || "Teacher"}</span></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="toast('Opening: ${m.title.replace(/'/g, "").substring(0, 30)}','info')">⬇ View</button>
+    </div>`,
+              )
+              .join("")
+          : '<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--text3)">No materials found.</div>';
+      }
+
+      // ══ TESTS ══
+      let testTab = "upcoming";
+      async function loadTests(tab) {
+        if (tab) testTab = tab;
+        const tests = await fetchTests({
+          department: user.department,
+          semester: user.semester,
+        });
+        const filtered =
+          testTab === "upcoming"
+            ? tests.filter((t) => !t.my_score)
+            : tests.filter((t) => t.my_score !== null);
+        document.getElementById("tests-grid").innerHTML = filtered.length
+          ? filtered
+              .map(
+                (t) => `
+    <div class="card">
+      <div class="flex-between mb-12">
+        <span class="badge ${t.my_score !== null ? "badge-teal" : "badge-amber"}">${t.my_score !== null ? "✅ Completed" : "⏳ Upcoming"}</span>
+        <span class="text-xs text-muted">${t.scheduled_at || "—"}</span>
+      </div>
+      <div class="fw-700 font-head mb-8" style="font-size:15px">${t.title}</div>
+      <div class="text-muted text-sm mb-16">${t.duration} mins · ${t.total_marks} marks · ${t.question_count || 0} questions</div>
+      ${
+        t.my_score !== null
+          ? `
+        <div class="flex-between mb-8"><span class="text-muted text-sm">Your Score</span><span class="fw-800 text-teal font-head" style="font-size:18px">${t.my_score}/${t.total_marks}</span></div>
+        <div class="progress-wrap"><div class="progress-bar ${parseFloat(t.my_pct) < 60 ? "coral" : parseFloat(t.my_pct) < 80 ? "amber" : ""}" style="width:${t.my_pct}%"></div></div>
+        <div class="text-xs text-muted mt-8">${parseFloat(t.my_pct).toFixed(0)}% · Grade: ${gradeLabel(parseFloat(t.my_pct))}</div>
+      `
+          : `<button class="btn btn-amber btn-full" onclick="startQuiz(${t.id})">🚀 Start Test</button>`
+      }
+    </div>`,
+              )
+              .join("")
+          : `<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text3)">${testTab === "upcoming" ? "No upcoming tests! 🎉" : "No completed tests yet."}</div>`;
+      }
+
+      function setTestTab(tab, btn) {
+        testTab = tab;
+        document
+          .querySelectorAll(".tabs .tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tests-grid").classList.remove("d-none");
+        document.getElementById("quiz-ui").classList.add("d-none");
+        loadTests(tab);
+      }
+
+      // ══ QUIZ ══
+      let qData, qIdx, qAnswers, qTimerInt;
+      async function startQuiz(id) {
+        const test = await fetchTestById(id);
+        if (!test) {
+          toast("Failed to load test", "error");
+          return;
+        }
+        if (test.my_attempt) {
+          toast("You already completed this test!", "warn");
+          return;
+        }
+        if (!test.questions?.length) {
+          toast("No questions in this test yet.", "warn");
+          return;
+        }
+
+        qData = test;
+        qIdx = 0;
+        qAnswers = new Array(test.questions.length).fill("");
+        document.getElementById("tests-grid").classList.add("d-none");
+        document.getElementById("quiz-ui").classList.remove("d-none");
+        document.getElementById("q-title").textContent = test.title;
+        document.getElementById("q-meta").textContent =
+          test.questions.length + " Questions · " + test.duration + " Minutes";
+        renderQ();
+        startQTimer(test.duration * 60);
+      }
+
+      function renderQ() {
+        const q = qData.questions[qIdx];
+        document.getElementById("q-num").textContent =
+          "Question " + (qIdx + 1) + " of " + qData.questions.length;
+        document.getElementById("q-text").textContent = q.question;
+        document.getElementById("q-prog").style.width =
+          ((qIdx + 1) / qData.questions.length) * 100 + "%";
+        const opts = [q.option_a, q.option_b, q.option_c, q.option_d];
+        document.getElementById("q-opts").innerHTML = opts
+          .map((o, i) => {
+            const letter = String.fromCharCode(65 + i);
+            return `<div class="quiz-option ${qAnswers[qIdx] === letter ? "selected" : ""}" onclick="selectOpt('${letter}')"><div class="opt-c">${letter}</div>${o}</div>`;
+          })
+          .join("");
+        document.getElementById("prev-btn").disabled = qIdx === 0;
+        document.getElementById("next-btn").textContent =
+          qIdx === qData.questions.length - 1 ? "Submit ✅" : "Next →";
+      }
+
+      function selectOpt(letter) {
+        qAnswers[qIdx] = letter;
+        renderQ();
+      }
+
+      function quizNav(dir) {
+        if (dir === 1 && qIdx === qData.questions.length - 1) {
+          doSubmitQuiz();
+          return;
+        }
+        qIdx = Math.max(0, Math.min(qData.questions.length - 1, qIdx + dir));
+        renderQ();
+      }
+
+      async function doSubmitQuiz() {
+        clearInterval(qTimerInt);
+        const answers = qData.questions.map((q, i) => ({
+          question_id: q.id,
+          selected_ans: qAnswers[i] || "A",
+        }));
+        const timeTaken =
+          qData.duration * 60 -
+          parseInt(
+            document.getElementById("q-timer").textContent.split(":")[0],
+          ) *
+            60;
+        const btn = document.getElementById("next-btn");
+        showLoader(btn, "Submitting...");
+        const res = await submitTest(qData.id, answers, timeTaken);
+        hideLoader(btn);
+        document.getElementById("quiz-ui").classList.add("d-none");
+        document.getElementById("tests-grid").classList.remove("d-none");
+        if (res.success) {
+          toast(
+            `✅ Score: ${res.data.score}/${res.data.total} (${res.data.percentage}%) · Grade: ${res.data.grade}`,
+            "success",
+          );
+          loaded["tests"] = false; // force reload
+          loadTests("completed");
+          document
+            .querySelectorAll(".tabs .tab-btn")
+            .forEach((b, i) => b.classList.toggle("active", i === 1));
+          testTab = "completed";
+        } else {
+          toast("Submit failed: " + res.message, "error");
+        }
+      }
+
+      function startQTimer(secs) {
+        clearInterval(qTimerInt);
+        let s = secs;
+        qTimerInt = setInterval(() => {
+          s--;
+          const m = Math.floor(s / 60),
+            ss = s % 60;
+          document.getElementById("q-timer").textContent =
+            m + ":" + (ss < 10 ? "0" : "") + ss;
+          if (s <= 0) {
+            clearInterval(qTimerInt);
+            doSubmitQuiz();
+          }
+        }, 1000);
+      }
+
+      // ══ ANALYTICS ══
+      async function loadAnalytics() {
+        const data = await fetchMyAnalytics();
+        if (!data) {
+          toast("Could not load analytics", "error");
+          return;
+        }
+
+        const ov = data.overall || {};
+        document.getElementById("an-avg").textContent = ov.avg_score
+          ? ov.avg_score + "%"
+          : "—";
+        document.getElementById("an-tests").textContent = ov.total_tests || 0;
+        document.getElementById("an-weak").textContent =
+          data.by_subject?.slice(-1)[0]?.subject?.split(" ")[0] || "—";
+        document.getElementById("an-best").textContent =
+          data.by_subject?.[0]?.subject?.split(" ")[0] || "—";
+
+        const subjs = data.by_subject || [];
+        if (subjs.length) {
+          new Chart(document.getElementById("subj-bar").getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: subjs.map((s) => s.subject),
+              datasets: [
+                {
+                  data: subjs.map((s) => s.avg_pct),
+                  backgroundColor: [
+                    "#00D4AA",
+                    "#4A90E2",
+                    "#FF6B6B",
+                    "#FFC947",
+                    "#7C5CBF",
+                  ],
+                  borderRadius: 8,
+                },
+              ],
+            },
+            options: {
+              ...chartDefaults(),
+              indexAxis: "y",
+              scales: {
+                x: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: "rgba(255,255,255,.05)" },
+                  ticks: {
+                    color: "#9BA3C4",
+                    font: { size: 10 },
+                    callback: (v) => v + "%",
+                  },
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: "#9BA3C4", font: { size: 10 } },
+                },
+              },
+            },
+          });
+          new Chart(document.getElementById("radar-ch").getContext("2d"), {
+            type: "radar",
+            data: {
+              labels: subjs.map((s) => s.subject),
+              datasets: [
+                {
+                  data: subjs.map((s) => s.avg_pct),
+                  borderColor: "#00D4AA",
+                  backgroundColor: "rgba(0,212,170,.1)",
+                  pointBackgroundColor: "#00D4AA",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                r: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: "rgba(255,255,255,.08)" },
+                  ticks: { display: false },
+                  pointLabels: { color: "#9BA3C4", font: { size: 11 } },
+                },
+              },
+            },
+          });
+        }
+
+        const trend = data.trend || [];
+        if (trend.length) {
+          new Chart(document.getElementById("trend-line").getContext("2d"), {
+            type: "line",
+            data: {
+              labels: trend.map(
+                (t) => t.title?.split("—")[0]?.trim() || "Test",
+              ),
+              datasets: [
+                {
+                  data: trend.map((t) => parseFloat(t.percentage)),
+                  borderColor: "#00D4AA",
+                  backgroundColor: "rgba(0,212,170,.08)",
+                  tension: 0.4,
+                  fill: true,
+                  pointBackgroundColor: "#00D4AA",
+                  pointRadius: 5,
+                },
+              ],
+            },
+            options: {
+              ...chartDefaults(),
+              scales: {
+                y: {
+                  min: 0,
+                  max: 100,
+                  grid: { color: "rgba(255,255,255,.05)" },
+                  ticks: {
+                    color: "#9BA3C4",
+                    font: { size: 10 },
+                    callback: (v) => v + "%",
+                  },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { color: "#9BA3C4", font: { size: 10 } },
+                },
+              },
+            },
+          });
+        }
+
+        const al = document.getElementById("att-list");
+        const att = data.attendance || [];
+        al.innerHTML =
+          att
+            .map((a) => {
+              const pct =
+                a.total > 0 ? Math.round((a.present / a.total) * 100) : 0;
+              return `<div class="mb-16"><div class="flex-between mb-8"><span class="text-sm fw-700">${a.subject}</span><span class="text-sm text-teal fw-700">${pct}%</span></div>
+      <div class="progress-wrap"><div class="progress-bar ${pct < 75 ? "coral" : ""}" style="width:${pct}%"></div></div></div>`;
+            })
+            .join("") ||
+          '<div class="text-muted text-sm">No attendance data yet.</div>';
+      }
+
+      // ══ LEADERBOARD ══
+      async function loadLeaderboard() {
+        const data = await fetchClassAnalytics(user.department, user.semester);
+        const lb = data?.leaderboard || [];
+        document.getElementById("lb-list").innerHTML =
+          lb
+            .map(
+              (s, i) => `
+    <div class="lboard-row">
+      <div class="rank ${i === 0 ? "gold" : i === 1 ? "silver" : i === 2 ? "bronze" : ""}">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1)}</div>
+      <div class="c-av" style="width:36px;height:36px;border-radius:50%;background:var(--navy3);display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid var(--border2)">${s.name.charAt(0)}</div>
+      <div style="flex:1"><div class="fw-700 text-sm">${s.name}</div><div class="text-xs text-muted">${s.tests_taken} tests</div></div>
+      <div class="fw-800 text-teal font-head">${s.avg_score || 0}%</div>
+    </div>`,
+            )
+            .join("") || '<div class="text-muted text-sm">No data yet.</div>';
+
+        if (lb.length) {
+          if (window._lbc) window._lbc.destroy();
+          window._lbc = new Chart(
+            document.getElementById("lb-chart").getContext("2d"),
+            {
+              type: "bar",
+              data: {
+                labels: lb.slice(0, 6).map((s) => s.name.split(" ")[0]),
+                datasets: [
+                  {
+                    data: lb.slice(0, 6).map((s) => s.avg_score),
+                    backgroundColor: [
+                      "rgba(255,215,0,.7)",
+                      "rgba(192,192,192,.7)",
+                      "rgba(205,127,50,.7)",
+                      "rgba(0,212,170,.5)",
+                      "rgba(0,212,170,.4)",
+                      "rgba(0,212,170,.3)",
+                    ],
+                    borderRadius: 6,
+                  },
+                ],
+              },
+              options: {
+                ...chartDefaults(),
+                scales: {
+                  y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: "rgba(255,255,255,.05)" },
+                    ticks: {
+                      color: "#9BA3C4",
+                      font: { size: 10 },
+                      callback: (v) => v + "%",
+                    },
+                  },
+                  x: {
+                    grid: { display: false },
+                    ticks: { color: "#9BA3C4", font: { size: 10 } },
+                  },
+                },
+              },
+            },
+          );
+        }
+      }
+
+      // ══ MESSAGES ══
+      let activeChatId = null;
+      async function loadContacts() {
+        const contacts = await fetchContacts();
+        const unread = contacts.reduce((a, c) => a + (c.unread || 0), 0);
+        const badge = document.getElementById("msg-badge");
+        if (unread > 0) {
+          badge.textContent = unread;
+          badge.style.display = "inline";
+        } else {
+          badge.style.display = "none";
+        }
+
+        document.getElementById("chat-contacts").innerHTML = contacts.length
+          ? contacts
+              .map(
+                (c) => `
+    <div class="chat-contact ${activeChatId === c.id ? "active" : ""}" onclick="openChat(${c.id},'${c.name}','${c.photo || ""}')">
+      <div class="c-av">${c.photo ? `<img src="${API.replace("/api", "")}/${c.photo}"/>` : "👤"}</div>
+      <div style="flex:1"><div class="c-name">${c.name}</div><div class="c-last">${c.last_msg || "Start a conversation"}</div></div>
+      ${c.unread > 0 ? `<span style="background:var(--coral);color:#fff;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800">${c.unread}</span>` : ""}
+    </div>`,
+              )
+              .join("")
+          : '<div class="text-muted text-sm" style="padding:16px">No conversations yet.</div>';
+      }
+
+      async function openChat(id, name, photo) {
+        activeChatId = id;
+        document.getElementById("chat-hdr").innerHTML = `
+    <div class="c-av" style="width:36px;height:36px;border-radius:50%;background:var(--navy3);display:flex;align-items:center;justify-content:center;border:2px solid var(--teal)">
+      ${photo ? `<img src="${API.replace("/api", "")}/${photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover"/>` : "👤"}
+    </div>
+    <div><div class="fw-700" style="font-size:13px">${name}</div><div class="text-xs text-muted">Teacher</div></div>`;
+        const msgs = await fetchConversation(id);
+        const cm = document.getElementById("chat-msgs");
+        cm.innerHTML =
+          msgs
+            .map(
+              (m) => `
+    <div class="msg ${m.sender_id === user.id ? "sent" : "recv"}">
+      <div class="bubble">${m.message}</div>
+      <div class="time">${timeAgo(m.sent_at)}</div>
+    </div>`,
+            )
+            .join("") ||
+          '<div style="text-align:center;color:var(--text3);font-size:13px;margin-top:40px">No messages yet. Say hello! 👋</div>';
+        cm.scrollTop = cm.scrollHeight;
+        loadContacts();
+      }
+
+      async function doSendMsg() {
+        if (!activeChatId) {
+          toast("Select a contact first", "error");
+          return;
+        }
+        const inp = document.getElementById("msg-input");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const res = await sendMessage(activeChatId, txt);
+        if (res.success) {
+          inp.value = "";
+          openChat(activeChatId, "", "");
+        } else toast("Send failed: " + res.message, "error");
+      }
+
+      // ══ PROFILE ══
+      async function loadProfileStats() {
+        const data = await fetchMyAnalytics();
+        if (data?.overall) {
+          document.getElementById("ps-avg").textContent = data.overall.avg_score
+            ? data.overall.avg_score + "%"
+            : "—";
+          document.getElementById("ps-tests").textContent =
+            data.overall.total_tests || 0;
+          document.getElementById("ps-best").textContent = data.overall.best
+            ? data.overall.best + "%"
+            : "—";
+          document.getElementById("ps-rank").textContent =
+            "#" + (data.rank || "—");
+        }
+      }
+
+      async function saveProfile() {
+        const fd = new FormData();
+        fd.append("name", document.getElementById("p-name").value);
+        fd.append("department", document.getElementById("p-dept").value);
+        fd.append("semester", document.getElementById("p-sem").value);
+        const pass = document.getElementById("p-pass").value;
+        if (pass) fd.append("new_password", pass);
+        const photoFile = document.getElementById("p-photo-in").files[0];
+        if (photoFile) fd.append("photo", photoFile);
+
+        const res = await updateProfile(fd);
+        if (res.success) {
+          saveUser(res.data);
+          renderSidebarUser(res.data);
+          document.getElementById("p-name-disp").textContent = res.data.name;
+          document.getElementById("dept-badge").textContent =
+            res.data.department + " · " + res.data.semester;
+          toast("Profile saved! ✅");
+        } else {
+          toast("Error: " + res.message, "error");
+        }
+      }
+
+      // Load dashboard on start
+      pageLoad("dashboard");
+    </script>
+  </body>
+</html>
